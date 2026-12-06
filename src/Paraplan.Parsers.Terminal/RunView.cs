@@ -234,16 +234,24 @@ public sealed class RunView
     public void Write(IRenderable details) => _console.Write(new Padder(details, new Padding(3, 0, 0, 0)));
 
     /// <summary>
-    /// Lines of details, one per item. At a terminal only the first <paramref name="liveLimit"/> are shown,
-    /// with a count of the rest: the JSON output and the logs have everything.
+    /// Lines of details, one per item. At a terminal only the first <paramref name="liveLimit"/> are shown, in a log
+    /// the first <paramref name="logLimit"/> or all of them; then a count of the rest of <paramref name="items"/>.
     /// </summary>
-    public void List<T>(IReadOnlyList<T> items, Func<T, string> markup, int liveLimit)
+    /// <param name="logLimit">
+    /// How many a log shows; null for all. For lists that repeat a lot: the JSON output has everything.
+    /// </param>
+    public void List<T>(IReadOnlyList<T> items, Func<T, string> markup, int liveLimit, int? logLimit = null)
     {
-        var shown = IsLive ? Math.Min(items.Count, liveLimit) : items.Count;
+        var shown = Math.Min(items.Count, IsLive ? liveLimit : logLimit ?? items.Count);
         foreach (var item in items.Take(shown))
             Line(markup(item));
+
         if (items.Count > shown)
-            Line(Paint($"… and {items.Count - shown} more", Muted));
+        {
+            // A log is cut only where it is asked to be, and then even the log does not have everything.
+            var where = IsLive ? "" : ", see the JSON output";
+            Line(Paint($"… and {items.Count - shown} more{where}", Muted));
+        }
     }
 
     public void Blank() => _console.WriteLine();

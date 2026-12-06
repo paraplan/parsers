@@ -71,13 +71,10 @@ internal sealed class VstuView(RunView run)
             return;
 
         run.Line($"{Paint($"{Warning} Warnings", Caution)} {Paint($"({parsed.Warnings.Count})", Muted)}");
-        var shown = parsed.Warnings.Take(WarningLimit).ToList();
-        run.List(shown, w => $"  {Paint(w, Muted)}", ListLimit);
-        if (!run.IsLive && parsed.Warnings.Count > shown.Count)
-            run.Line(Paint($"… and {parsed.Warnings.Count - shown.Count} more, see the JSON output", Muted));
+        run.List(parsed.Warnings, w => $"  {Paint(w, Muted)}", ListLimit, WarningLimit);
 
         // The run's page shows the first 10 of a step; the job summary lists them all.
-        foreach (var warning in shown)
+        foreach (var warning in parsed.Warnings.Take(WarningLimit))
             run.Annotate(AnnotationLevel.Warning, warning, "Odd data");
     }
 

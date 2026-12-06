@@ -78,6 +78,31 @@ public sealed partial class RunViewTests : IDisposable
             new FileInfo("/data/parsed.json")));
     }
 
+    [Theory]
+    [InlineData(OutputMode.Live, 12, "… and 67 more")]
+    [InlineData(OutputMode.Plain, 30, "… and 49 more, see the JSON output")]
+    public void Counts_the_rest_of_a_cut_list_from_all_its_items(OutputMode mode, int lines, string rest)
+    {
+        var view = new RunView(Brand, mode, RunView.CreateConsole(mode, _out), _errors, github: null, _time);
+        var items = Enumerable.Range(1, 79).Select(i => $"item {i}").ToList();
+
+        view.List(items, Markup.Escape, liveLimit: 12, logLimit: 30);
+
+        var output = Ansi().Replace(_out.ToString(), "").Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(lines + 1, output.Length);
+        Assert.Equal(rest, output[^1].Trim());
+    }
+
+    [Fact]
+    public void A_log_lists_everything_unless_told_otherwise()
+    {
+        var view = new RunView(Brand, OutputMode.Plain, RunView.CreateConsole(OutputMode.Plain, _out), _errors, github: null, _time);
+
+        view.List(Enumerable.Range(1, 20).Select(i => $"item {i}").ToList(), Markup.Escape, liveLimit: 12);
+
+        Assert.Equal(20, _out.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries).Length);
+    }
+
     /// <summary>Select Graphic Rendition: colors and bold.</summary>
     [GeneratedRegex(@"\x1b\[([0-9;]*)m")]
     private static partial Regex Ansi();
