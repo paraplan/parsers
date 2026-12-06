@@ -1,4 +1,5 @@
 using System.Net;
+using Polly.Timeout;
 
 namespace Paraplan.Parsers.Common.Tests;
 
@@ -58,6 +59,24 @@ public class HttpTests
 
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.Equal(4, server.Requests); // The first attempt and three retries.
+    }
+
+    [Fact]
+    public void Failed_requests_are_the_source_s_failures()
+    {
+        Assert.True(Http.IsRequestFailure(new HttpRequestException("HTTP 502"), CancellationToken.None));
+        Assert.True(Http.IsRequestFailure(new TimeoutRejectedException(), CancellationToken.None));
+        Assert.True(Http.IsRequestFailure(new TaskCanceledException("timed out"), CancellationToken.None));
+        Assert.False(Http.IsRequestFailure(new InvalidOperationException(), CancellationToken.None));
+    }
+
+    [Fact]
+    public void Ctrl_C_is_not_a_failed_request()
+    {
+        using var stopped = new CancellationTokenSource();
+        stopped.Cancel();
+
+        Assert.False(Http.IsRequestFailure(new OperationCanceledException(stopped.Token), stopped.Token));
     }
 
     [Fact]

@@ -4,7 +4,6 @@ using Paraplan.Parsers.Vstu.Api;
 using Paraplan.Parsers.Vstu.Fetching;
 using Paraplan.Parsers.Vstu.Parsing;
 using Paraplan.Parsers.Vstu.Views;
-using Polly.Timeout;
 
 namespace Paraplan.Parsers.Vstu;
 
@@ -109,8 +108,7 @@ internal sealed class Pipeline(VstuView view, DirectoryInfo data, bool offline, 
                 responses.Add(new SourceResponse(endpoint, result.Sha256));
                 return result.Path;
             }
-            catch (Exception e) when (e is HttpRequestException or InvalidDataException or TimeoutRejectedException or OperationCanceledException
-                                      && !cancellationToken.IsCancellationRequested)
+            catch (Exception e) when (e is InvalidDataException || Http.IsRequestFailure(e, cancellationToken))
             {
                 _errors.Add($"{endpoint}: {e.Message}");
 

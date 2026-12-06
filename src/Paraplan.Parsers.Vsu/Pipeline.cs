@@ -6,7 +6,6 @@ using Paraplan.Parsers.Vsu.Merging;
 using Paraplan.Parsers.Vsu.Parsing;
 using Paraplan.Parsers.Terminal;
 using Paraplan.Parsers.Vsu.Views;
-using Polly.Timeout;
 
 namespace Paraplan.Parsers.Vsu;
 
@@ -125,8 +124,7 @@ internal sealed class Pipeline(VsuView view, DirectoryInfo data, bool offline, b
                 _ => FetchOutcome.Unchanged,
             };
         }
-        catch (Exception ex) when (ex is HttpRequestException or TimeoutRejectedException ||
-                                   (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
+        catch (Exception ex) when (Http.IsRequestFailure(ex, cancellationToken))
         {
             _errors.Add($"{file.Url}: {ex.Message}");
 

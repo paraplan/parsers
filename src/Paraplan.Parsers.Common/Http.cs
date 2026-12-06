@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Http.Resilience;
 using Polly;
 using Polly.Retry;
+using Polly.Timeout;
 
 namespace Paraplan.Parsers.Common;
 
@@ -53,6 +54,16 @@ public static class Http
         client.DefaultRequestHeaders.UserAgent.ParseAdd($"ParaplanParser/{version} (+https://github.com/paraplan/parsers)");
         return client;
     }
+
+    /// <summary>
+    /// Whether <paramref name="exception"/> is a request that failed, after its retries: the server answered with an
+    /// error, the network failed, or the request ran out of time. Such a failure is the source's, and the run goes on
+    /// without that response. Not when <paramref name="cancellationToken"/>, the run's own, was cancelled: that is
+    /// Ctrl+C, and it stops the run.
+    /// </summary>
+    public static bool IsRequestFailure(Exception exception, CancellationToken cancellationToken) =>
+        exception is HttpRequestException or TimeoutRejectedException ||
+        (exception is OperationCanceledException && !cancellationToken.IsCancellationRequested);
 
     /// <summary>«https://…/raspisanie.html: HTTP 502, retry 1 of 3 in 2.1 s».</summary>
     private static string Describe(OnRetryArguments<HttpResponseMessage> args)
