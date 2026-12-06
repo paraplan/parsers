@@ -15,8 +15,8 @@
   </PropertyGroup>
 
   <!--
-    Parsers and their tests use Common everywhere. A project that does not reference it (Common itself, the terminal
-    output) sets UsesCommon to false. Items are evaluated after every property, so the project's own value counts.
+    Parsers and their tests use Common everywhere. A project that does not import it everywhere (Common itself, the
+    terminal output) sets UsesCommon to false. Items are evaluated after every property, so the project's own value counts.
   -->
   <ItemGroup Condition="'$(UsesCommon)' != 'false'">
     <Using Include="Paraplan.Parsers.Common" />

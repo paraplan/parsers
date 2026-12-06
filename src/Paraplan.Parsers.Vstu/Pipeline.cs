@@ -11,21 +11,12 @@ namespace Paraplan.Parsers.Vstu;
 /// <param name="view">Shows the run; the pipeline itself never writes to the console.</param>
 /// <param name="data">Where the archive and the manifest live.</param>
 /// <param name="offline">Skip fetching; parse what the last run fetched.</param>
-/// <param name="includePast">Keep the past; by default the output starts yesterday.</param>
+/// <param name="from">The first day of the output; null keeps the past.</param>
 /// <param name="output">Where to write the parsed data as JSON, if anywhere.</param>
 /// <param name="delay">The pause between requests, so the parser never hammers the site.</param>
-internal sealed class Pipeline(VstuView view, DirectoryInfo data, bool offline, bool includePast, FileInfo? output, TimeSpan delay)
+internal sealed class Pipeline(VstuView view, DirectoryInfo data, bool offline, DateOnly? from, FileInfo? output, TimeSpan delay)
 {
-    // The client's own timeout stops at response headers; this one also covers reading the body, retries included.
-    private static readonly TimeSpan RequestTimeout = TimeSpan.FromMinutes(3);
-
     private readonly List<string> _errors = [];
-
-    /// <summary>
-    /// Where the output starts by default. A day of margin instead of a time zone: wherever the parser runs,
-    /// today in Vitebsk is never cut off.
-    /// </summary>
-    private static DateOnly Yesterday() => DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
 
     public async Task<int> RunAsync(CancellationToken cancellationToken)
     {
@@ -38,7 +29,6 @@ internal sealed class Pipeline(VstuView view, DirectoryInfo data, bool offline, 
             ? FromArchive(manifest, archive)
             : await FromApiAsync(manifest, archive, cancellationToken);
 
-        var from = includePast ? (DateOnly?)null : Yesterday();
         var parsed = await view.StageAsync("Parse", async progress =>
         {
             var responses = new Dictionary<string, string>();
@@ -101,9 +91,7 @@ internal sealed class Pipeline(VstuView view, DirectoryInfo data, bool offline, 
 
             try
             {
-                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                timeout.CancelAfter(RequestTimeout);
-                var result = await source.FetchAsync(endpoint, timeout.Token);
+                var result = await Http.WithinTimeAsync(token => source.FetchAsync(endpoint, token), cancellationToken);
                 fetched.Add(result);
                 responses.Add(new SourceResponse(endpoint, result.Sha256));
                 return result.Path;

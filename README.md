@@ -17,7 +17,7 @@ The same short name in lowercase is the parser's slug: `vsu` for folders, labels
 Directory.Build.props               settings every project shares: target framework, nullable, invariant globalization
 src/Paraplan.Parsers.Cli/           the `paraplan` command: every parser behind one entry point, with a menu
 src/Paraplan.Parsers.Common/        code more than one parser needs: HTTP with retries, the archive, text cleanup, shared enums
-src/Paraplan.Parsers.Terminal/      how a run looks: at a terminal, in GitHub Actions and in a plain log
+src/Paraplan.Parsers.Terminal/      how a run starts and looks: its command line, at a terminal, in GitHub Actions and in a plain log
 src/Paraplan.Parsers.<Name>/        one library per parser, with its `paraplan <slug>` command and a README on its source and rules
 tests/Directory.Build.props         settings and packages every test project shares: xUnit, Verify, fixtures
 tests/Shared/                       helpers compiled into every test project, such as the Verify settings

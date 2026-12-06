@@ -1,7 +1,4 @@
-using System.Globalization;
-using System.Text.Encodings.Web;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Paraplan.Parsers.Vsu.Discovery;
 using Paraplan.Parsers.Vsu.Merging;
 using Paraplan.Parsers.Vsu.Parsing;
@@ -35,19 +32,8 @@ public static class Report
     /// <summary>Bump when the JSON shape changes in a way readers have to know about.</summary>
     public const int SchemaVersion = 4;
 
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
-    {
-        WriteIndented = true,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping, // Keep Cyrillic readable.
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        Converters = { new JsonStringEnumConverter(), new TimeConverter() },
-    };
-
-    public static void Write(FileInfo output, IReadOnlyList<ParsedFile> files, MergedSchedule merged, DateOnly? from)
-    {
-        output.Directory?.Create();
-        File.WriteAllText(output.FullName, ToJson(files, merged, from, DateTimeOffset.UtcNow));
-    }
+    public static void Write(FileInfo output, IReadOnlyList<ParsedFile> files, MergedSchedule merged, DateOnly? from) =>
+        ReportJson.Write(output, ToJson(files, merged, from, DateTimeOffset.UtcNow));
 
     /// <param name="from">The first day in the output; null when the past is included.</param>
     public static string ToJson(IReadOnlyList<ParsedFile> files, MergedSchedule merged, DateOnly? from, DateTimeOffset generatedAt) =>
@@ -98,15 +84,5 @@ public static class Report
                 s.Source,
             }),
             merged.Decisions,
-        }, Json);
-
-    /// <summary>«09:25», 24-hour, without seconds.</summary>
-    private sealed class TimeConverter : JsonConverter<TimeOnly>
-    {
-        public override TimeOnly Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
-            TimeOnly.ParseExact(reader.GetString()!, "HH:mm", CultureInfo.InvariantCulture);
-
-        public override void Write(Utf8JsonWriter writer, TimeOnly value, JsonSerializerOptions options) =>
-            writer.WriteStringValue(value.ToString("HH:mm", CultureInfo.InvariantCulture));
-    }
+        }, ReportJson.Options);
 }

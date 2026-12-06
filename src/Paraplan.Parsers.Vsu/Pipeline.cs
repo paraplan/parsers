@@ -13,23 +13,14 @@ namespace Paraplan.Parsers.Vsu;
 /// <param name="view">Shows the run; the pipeline itself never writes to the console.</param>
 /// <param name="data">Where the archive and the manifest live.</param>
 /// <param name="offline">Skip Discovery and Fetch; parse what the last run downloaded.</param>
-/// <param name="includePast">Keep the past; by default the output starts yesterday.</param>
+/// <param name="from">The first day of the output; null keeps the past.</param>
 /// <param name="output">Where to write the parsed data as JSON, if anywhere.</param>
-internal sealed class Pipeline(VsuView view, DirectoryInfo data, bool offline, bool includePast, FileInfo? output)
+internal sealed class Pipeline(VsuView view, DirectoryInfo data, bool offline, DateOnly? from, FileInfo? output)
 {
-    // The client's own timeout stops at response headers; this one also covers reading the body, retries included.
-    private static readonly TimeSpan FileTimeout = TimeSpan.FromMinutes(3);
-
     // Files slower than this to parse are pointed out: usually a sign of trouble in a parser.
     private static readonly TimeSpan SlowParse = TimeSpan.FromSeconds(1);
 
     private readonly List<string> _errors = [];
-
-    /// <summary>
-    /// Where the output starts by default. A day of margin instead of a time zone: wherever the parser runs,
-    /// today in Vitebsk is never cut off.
-    /// </summary>
-    private static DateOnly Yesterday() => DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
 
     public async Task<int> RunAsync(CancellationToken cancellationToken)
     {
@@ -46,7 +37,6 @@ internal sealed class Pipeline(VsuView view, DirectoryInfo data, bool offline, b
             "Parse", progress => Task.FromResult(Parse(files, progress)), files.Count, "files");
         view.Parsed(parsed, slow);
 
-        var from = includePast ? (DateOnly?)null : Yesterday();
         var merged = await view.StageAsync(
             "Merge", _ => Task.FromResult(Merger.Merge(parsed.Where(p => p.Error is null).ToList(), from)));
         view.Merged(merged, from);
@@ -112,9 +102,7 @@ internal sealed class Pipeline(VsuView view, DirectoryInfo data, bool offline, b
     {
         try
         {
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(FileTimeout);
-            var result = await fetcher.FetchAsync(file, timeout.Token);
+            var result = await Http.WithinTimeAsync(token => fetcher.FetchAsync(file, token), cancellationToken);
             files.Add(new LocalFile(file, result.Path, manifest.Find(file.Url)?.Published ?? DateTimeOffset.UtcNow));
 
             return result.Status switch

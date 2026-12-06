@@ -19,6 +19,11 @@ public static class Http
     /// <summary>Retries plus their delays (~2, 4, 8 s) fit in this, so the client does not cut them short.</summary>
     private static readonly TimeSpan TotalTimeout = TimeSpan.FromMinutes(2);
 
+    /// <summary>
+    /// The client's own timeout stops at response headers; this one also covers reading the body, retries included.
+    /// </summary>
+    private static readonly TimeSpan RequestTimeout = TimeSpan.FromMinutes(3);
+
     /// <param name="onRetry">Told about every retry, to show it in the output.</param>
     /// <param name="transport">The handler that actually sends requests; replaced in tests.</param>
     /// <param name="retryDelay">The delay before the first retry; shortened in tests.</param>
@@ -53,6 +58,20 @@ public static class Http
         var client = new HttpClient(handler) { Timeout = TotalTimeout };
         client.DefaultRequestHeaders.UserAgent.ParseAdd($"ParaplanParser/{version} (+https://github.com/paraplan/parsers)");
         return client;
+    }
+
+    /// <summary>
+    /// Runs <paramref name="request"/>, body included, and cancels it if it takes longer than a request may.
+    /// Running out of time throws an <see cref="OperationCanceledException"/> that <see cref="IsRequestFailure"/> counts.
+    /// </summary>
+    /// <param name="cancellationToken">The run's own token: Ctrl+C.</param>
+    /// <param name="timeout">How long the request may take; shortened in tests.</param>
+    public static async Task<T> WithinTimeAsync<T>(
+        Func<CancellationToken, Task<T>> request, CancellationToken cancellationToken, TimeSpan? timeout = null)
+    {
+        using var limited = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limited.CancelAfter(timeout ?? RequestTimeout);
+        return await request(limited.Token);
     }
 
     /// <summary>

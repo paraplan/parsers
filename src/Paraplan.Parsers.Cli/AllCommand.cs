@@ -11,20 +11,16 @@ internal static class AllCommand
 {
     public static Command Create()
     {
-        // Only options every parser has, so they can be passed on to each.
-        var offline = new Option<bool>("--offline") { Description = "Parse what the last runs downloaded, without going online." };
-        var includePast = new Option<bool>("--include-past") { Description = "Keep the past. By default the output starts yesterday." };
-        var plain = new Option<bool>("--plain") { Description = "Plain text: no colors, no progress redrawn." };
+        // Only the switches every parser has, so they can be passed on to each.
+        var switches = new RunSwitches("Parse what the last runs downloaded, without going online.");
 
-        var command = new Command("all", "Runs every parser, one after another.") { offline, includePast, plain };
+        var command = new Command("all", "Runs every parser, one after another.");
+        foreach (var option in switches.All)
+            command.Options.Add(option);
+
         command.SetAction(async (result, cancellationToken) =>
         {
-            string[] flags =
-            [
-                .. result.GetValue(offline) ? ["--offline"] : Array.Empty<string>(),
-                .. result.GetValue(includePast) ? ["--include-past"] : Array.Empty<string>(),
-                .. result.GetValue(plain) ? ["--plain"] : Array.Empty<string>(),
-            ];
+            var flags = switches.Given(result);
 
             var results = new List<(Brand Brand, int Exit, TimeSpan Elapsed)>();
             foreach (var parser in Parsers.All)
@@ -34,11 +30,11 @@ internal static class AllCommand
                 results.Add((parser.Brand, exit, Stopwatch.GetElapsedTime(started)));
 
                 // Ctrl+C stops the whole run, not just the parser it caught.
-                if (exit == 130)
+                if (exit == ParserCommand.Interrupted)
                     return exit;
             }
 
-            Overview(results, OutputModes.Detect(result.GetValue(plain)));
+            Overview(results, OutputModes.Detect(result.GetValue(switches.Plain)));
             return results.Max(r => r.Exit);
         });
 

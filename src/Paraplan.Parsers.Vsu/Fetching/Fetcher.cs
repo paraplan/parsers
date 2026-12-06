@@ -47,26 +47,8 @@ public sealed class Fetcher(HttpClient http, Archive archive, Manifest manifest,
         var stored = await archive.PutAsync(body, extension, cancellationToken);
         manifest.Record(file, response.Headers.ETag?.ToString(), response.Content.Headers.LastModified, stored.Sha256, now);
 
-        var status = previous switch
-        {
-            null => FetchStatus.New,
-            _ when previous == stored.Sha256 => FetchStatus.Unchanged,
-            _ => FetchStatus.Changed,
-        };
-        return new FetchResult(file, status, stored.Path);
+        return new FetchResult(file, FetchStatuses.Compare(previous, stored.Sha256), stored.Path);
     }
-}
-
-public enum FetchStatus
-{
-    /// <summary>Seen for the first time.</summary>
-    New,
-    /// <summary>Content differs from the previous version.</summary>
-    Changed,
-    /// <summary>Downloaded again, but the content is the same.</summary>
-    Unchanged,
-    /// <summary>The server confirmed the file has not changed; nothing was downloaded.</summary>
-    NotModified,
 }
 
 /// <param name="Path">Local path of the file content in the archive.</param>

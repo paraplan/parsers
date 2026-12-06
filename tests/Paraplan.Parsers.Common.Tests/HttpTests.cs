@@ -80,6 +80,25 @@ public class HttpTests
     }
 
     [Fact]
+    public async Task A_request_out_of_time_is_a_failed_request()
+    {
+        var run = TestContext.Current.CancellationToken;
+
+        var exception = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            Http.WithinTimeAsync(token => Task.Delay(Timeout.Infinite, token).ContinueWith(_ => 0, token), run, TimeSpan.FromMilliseconds(10)));
+
+        Assert.True(Http.IsRequestFailure(exception, run));
+    }
+
+    [Fact]
+    public async Task A_request_in_time_returns_its_result()
+    {
+        var result = await Http.WithinTimeAsync(_ => Task.FromResult(42), TestContext.Current.CancellationToken);
+
+        Assert.Equal(42, result);
+    }
+
+    [Fact]
     public void Identifies_itself()
     {
         using var http = Http.Create();
