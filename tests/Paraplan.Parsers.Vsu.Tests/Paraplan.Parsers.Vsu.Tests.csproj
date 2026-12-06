@@ -14,6 +14,14 @@
     <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
     <!-- Like the parser itself, so test results do not depend on the system language. -->
     <InvariantGlobalization>true</InvariantGlobalization>
+    <!--
+      Verify versions released after 1 September 2026 charge a maintenance fee and fail the build without a declaration
+      (https://github.com/VerifyTests/Verify/blob/main/docs/maintenance-fee.md). Paraplan has no revenue, so it claims
+      the SmallRevenue exemption. The claim runs at most 12 months ahead: move the date before it lapses,
+      or the build fails with SC021.
+    -->
+    <Verify_SponsorshipExemption>SmallRevenue</Verify_SponsorshipExemption>
+    <Verify_SponsorshipExemptionUntil>2027-11</Verify_SponsorshipExemptionUntil>
   </PropertyGroup>
 
   <ItemGroup>
