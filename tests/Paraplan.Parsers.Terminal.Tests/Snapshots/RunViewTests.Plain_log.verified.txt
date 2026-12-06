@@ -1,0 +1,22 @@
+﻿{
+  Out:
+Paraplan · Test University schedule parser · v1.2.3
+/data
+
+▸ Fetch
+   ↻ a.xlsx: 503, retrying in 1 s
+ ⚠ Fetch      3 files: 1 new · 1 kept · 1 failed 4.5 s
+   + a.xlsx
+   ⟲ b.xlsx
+▸ Parse
+ ✓ Parse      2 class schedules · 40 lessons 400 ms
+
+12 groups · 40 group days
+Time: Fetch 4.5 s · Parse 400 ms
+Parsed data written to /data/parsed.json.
+1 error · total 4.9 s.
+,
+  Errors:
+ERROR https://example.org/files/c%20d.xlsx: 404 Not Found
+
+}

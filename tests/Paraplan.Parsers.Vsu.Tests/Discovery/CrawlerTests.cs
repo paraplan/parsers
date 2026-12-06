@@ -28,6 +28,23 @@ public class CrawlerTests
         Assert.Equal("a", result.Files[0].Faculty.Slug); // Kept under the first page that links it.
     }
 
+    [Fact]
+    public async Task Names_the_page_of_a_layout_error_once()
+    {
+        // The faculty list has no faculty links: the site's layout has changed.
+        var site = new FakeSite
+        {
+            [Site.ScheduleIndex] = "<p>Nothing here</p>",
+            [Faculty.Masters.SchedulePage] = Article(),
+        };
+
+        var result = await new Crawler(new HttpClient(site)).CrawlAsync(cancellationToken: TestContext.Current.CancellationToken);
+
+        var error = Assert.Single(result.Errors);
+        Assert.Equal(Site.ScheduleIndex, error.Page);
+        Assert.Equal("No faculty links found.", error.Message);
+    }
+
     private static string Article(params string[] links) =>
         "<div itemprop=\"articleBody\">" +
         string.Concat(links.Select(link => $"<p><a href=\"{link}\">Расписание занятий</a></p>")) +

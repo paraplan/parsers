@@ -1,0 +1,25 @@
+<Project>
+
+  <!-- Settings every project in the repository shares. A project file keeps only what is its own. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <!--
+      Dates, times and numbers read and print the same on every machine: «09:25», «3.8 s», «2026-12-03»,
+      whatever the system language. Cyrillic case-insensitive matching does not depend on it.
+      Tests run the same way, so their results do not depend on the system language either.
+    -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <!--
+    Parsers and their tests use Common everywhere. A project that does not import it everywhere (Common itself, the
+    terminal output) sets UsesCommon to false. Items are evaluated after every property, so the project's own value counts.
+  -->
+  <ItemGroup Condition="'$(UsesCommon)' != 'false'">
+    <Using Include="Paraplan.Parsers.Common" />
+  </ItemGroup>
+
+</Project>

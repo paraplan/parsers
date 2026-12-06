@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    How every parser starts and shows a run: its command line, and its output in a terminal, in GitHub Actions and
+    in plain logs. Not named «Console»: a namespace Paraplan.Parsers.Console would hide System.Console from every parser.
+  -->
+  <PropertyGroup>
+    <!--
+      Common is referenced, but not imported everywhere: its Text would clash with Spectre's.
+      The files that need it import it themselves.
+    -->
+    <UsesCommon>false</UsesCommon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Spectre.Console" Version="0.57.2" />
+    <PackageReference Include="System.CommandLine" Version="3.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Paraplan.Parsers.Common\Paraplan.Parsers.Common.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Paraplan.Parsers.Terminal.Tests" />
+  </ItemGroup>
+
+</Project>

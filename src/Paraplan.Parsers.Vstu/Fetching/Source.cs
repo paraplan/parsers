@@ -38,24 +38,8 @@ public sealed class Source(HttpClient http, Archive archive, Manifest manifest, 
         var stored = await archive.PutAsync(body, Extension, cancellationToken);
         manifest.Record(endpoint, stored.Sha256, _time.GetUtcNow());
 
-        var status = previous switch
-        {
-            null => FetchStatus.New,
-            _ when previous == stored.Sha256 => FetchStatus.Unchanged,
-            _ => FetchStatus.Changed,
-        };
-        return new Fetched(endpoint, status, stored.Sha256, stored.Path);
+        return new Fetched(endpoint, FetchStatuses.Compare(previous, stored.Sha256), stored.Sha256, stored.Path);
     }
-}
-
-public enum FetchStatus
-{
-    /// <summary>Fetched for the first time.</summary>
-    New,
-    /// <summary>Differs from the previous response.</summary>
-    Changed,
-    /// <summary>The same as the previous response.</summary>
-    Unchanged,
 }
 
 /// <param name="Path">Local path of the response in the archive.</param>

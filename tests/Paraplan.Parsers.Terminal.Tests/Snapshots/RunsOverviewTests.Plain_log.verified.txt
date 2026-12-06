@@ -1,0 +1,5 @@
+﻿
+ ✓ FIRST   284 groups · 2274 group days · 925 session entries · 14.3 s
+ ✗ SECOND  98 groups · 9430 group days · 29598 classes · 2 errors · 1 m 13 s
+ ✗ THIRD   did not finish · exit code 1 · 400 ms
+ Σ Total   382 groups · 11704 group days · 36574 classes · 2 errors · 81 warnings · 1 m 27 s

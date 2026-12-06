@@ -14,6 +14,7 @@ namespace Paraplan.Parsers.Vsu.Merging;
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "decision")]
 [JsonDerivedType(typeof(ArchivedVersion), "archivedVersion")]
 [JsonDerivedType(typeof(ForeignStudents), "foreignStudents")]
+[JsonDerivedType(typeof(SubgroupNamedGroup), "subgroupNamedGroup")]
 [JsonDerivedType(typeof(DayChoice), "dayChoice")]
 [JsonDerivedType(typeof(DuplicateEntries), "duplicateEntries")]
 [JsonDerivedType(typeof(Rescheduled), "rescheduled")]
@@ -59,6 +60,14 @@ public sealed record ArchivedVersion(FileRef File, string Error, DateTimeOffset 
 public sealed record ForeignStudents(string Group, string Renamed, FileRef File) : Decision
 {
     public override string Text => $"«{Group}» in «{File.Title}» is the group's foreign students: listed as «{Renamed}».";
+}
+
+/// <summary>A file called a group the way its subgroups begin: the group's own name is used.</summary>
+/// <param name="Name">As the file writes it: «25РФ1д_2».</param>
+/// <param name="Group">The group it is: «25РФ1д», with subgroups «25РФ1д_2_1», «25РФ1д_2_2».</param>
+public sealed record SubgroupNamedGroup(string Name, string Group, FileRef File) : Decision
+{
+    public override string Text => $"«{Name}» in «{File.Title}» is the group «{Group}», named like its subgroups: listed as «{Group}».";
 }
 
 public enum DayChoiceReason

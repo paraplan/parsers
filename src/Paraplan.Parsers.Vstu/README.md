@@ -75,8 +75,8 @@ the session, a group without classes.
 ## Running
 
 ```bash
-dotnet run --project src/Paraplan.Parsers.Vstu                                  # fetch everything and parse
-dotnet run --project src/Paraplan.Parsers.Vstu -- --offline --output parsed.json
+dotnet run --project src/Paraplan.Parsers.Cli -- vstu # fetch everything and parse
+dotnet run --project src/Paraplan.Parsers.Cli -- vstu --offline --output parsed.json
 ```
 
 | Option | Description |
@@ -86,8 +86,16 @@ dotnet run --project src/Paraplan.Parsers.Vstu -- --offline --output parsed.json
 | `--include-past` | Keep the past. By default the output starts yesterday, so today is never cut off. |
 | `-o`, `--output <file>` | Write the parsed schedule (and the responses it came from) to a JSON file. |
 | `--delay <ms>` | Milliseconds to wait between requests. Default: 200. |
+| `--plain` | A plain log: no colors, no progress redrawn in place. The default when the output is not a terminal or `NO_COLOR` is set. |
 
-Exit code `1` means a request failed, the data has problems, or no group was found.
+The run is shown by `RunView` from [Paraplan.Parsers.Terminal](../Paraplan.Parsers.Terminal), the same way as
+the other parsers' runs; `VstuView` turns what `Pipeline` reports into its stages: **Lists** (the week and the group
+lists), **Groups** (each group's schedule and session) and **Parse**. At a terminal each stage shows its progress, speed
+and the time left; in GitHub Actions stages are log groups, warnings are annotations and the run writes a job summary;
+pipes and `NO_COLOR` get a plain log. Errors end the run as `ERROR …` lines on stderr everywhere but at a terminal.
+
+Exit code `1` means a request failed, the data has problems, or no group was found; `130` means the run was stopped
+with Ctrl+C, after saving what was fetched so far.
 
 ## Testing
 

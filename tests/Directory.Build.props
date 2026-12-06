@@ -1,0 +1,47 @@
+<Project>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!-- Settings every test project shares. -->
+  <PropertyGroup>
+    <!-- xUnit v3 test projects are executables. -->
+    <OutputType>Exe</OutputType>
+    <!--
+      Run tests on Microsoft.Testing.Platform, which `dotnet test` uses as the runner set in global.json.
+      Newer xunit.v3 versions no longer run through VSTest on the .NET 10 SDK.
+    -->
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <!--
+      Verify versions released after 1 September 2026 charge a maintenance fee and fail the build without a declaration
+      (https://github.com/VerifyTests/Verify/blob/main/docs/maintenance-fee.md). Paraplan has no revenue, so it claims
+      the SmallRevenue exemption. The claim runs at most 12 months ahead: move the date before it lapses,
+      or the build fails with SC021.
+    -->
+    <Verify_SponsorshipExemption>SmallRevenue</Verify_SponsorshipExemption>
+    <Verify_SponsorshipExemptionUntil>2027-11</Verify_SponsorshipExemptionUntil>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="Verify.XunitV3" Version="33.9.0" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="VerifyTests" />
+    <Using Include="VerifyXunit.Verifier" Static="true" />
+  </ItemGroup>
+
+  <!-- Helpers every test project needs, compiled into each: see Shared/. -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/**/*.cs" Link="Shared/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Frozen copies of real pages, files and responses: see each project's Fixtures/. -->
+  <ItemGroup>
+    <None Include="Fixtures/**/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

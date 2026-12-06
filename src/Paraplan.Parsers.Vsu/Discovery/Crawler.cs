@@ -1,5 +1,3 @@
-using Polly.Timeout;
-
 namespace Paraplan.Parsers.Vsu.Discovery;
 
 /// <summary>Finds faculties on the site and collects links to their schedule files, and to the master's ones.</summary>
@@ -45,11 +43,12 @@ public sealed class Crawler(HttpClient http)
             onStep?.Invoke(new CrawlStep(page, faculty, found.Count, Error: null));
             return found;
         }
-        catch (Exception ex) when (ex is HttpRequestException or LayoutChangedException or TimeoutRejectedException ||
-                                   (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested))
+        catch (Exception ex) when (ex is LayoutChangedException || Http.IsRequestFailure(ex, cancellationToken))
         {
-            errors.Add(new CrawlError(page, ex.Message));
-            onStep?.Invoke(new CrawlStep(page, faculty, Found: 0, ex.Message));
+            // The error goes with its page, so its message must not name the page again.
+            var message = ex is LayoutChangedException layout ? layout.Reason : ex.Message;
+            errors.Add(new CrawlError(page, message));
+            onStep?.Invoke(new CrawlStep(page, faculty, Found: 0, message));
             return null;
         }
     }

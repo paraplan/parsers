@@ -13,7 +13,11 @@ public static class Site
 }
 
 /// <summary>A page does not look as expected — most likely the site layout has changed.</summary>
-public sealed class LayoutChangedException(Uri page, string message) : Exception($"{page}: {message}")
+/// <remarks><see cref="Exception.Message"/> names the page; <see cref="Reason"/> is what is wrong with it.</remarks>
+public sealed class LayoutChangedException(Uri page, string reason) : Exception($"{page}: {reason}")
 {
     public Uri Page { get; } = page;
+
+    /// <summary>What is wrong, without the page: for where the page is already shown next to it.</summary>
+    public string Reason { get; } = reason;
 }

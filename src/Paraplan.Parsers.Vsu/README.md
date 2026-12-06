@@ -53,6 +53,9 @@ up to three times with growing delays, so a single hiccup of the site does not f
    - **foreign students** of a group may have a file of their own («ИнГр», «Ин. гражд.»): the group's classes with
      Russian as a foreign language in place of some. Such a group becomes a group of its own, «Юриспруденция_ВЭД (ИнГр)»,
      instead of competing with the group's schedule;
+   - **groups named like their subgroups:** a file may call a group the way its subgroups begin — «25РФ1д_2» in a
+     practice credit schedule, where the class schedule has «25РФ1д» with subgroups «25РФ1д_2_1», «25РФ1д_2_2».
+     Such a name, of the same course and specialty, in a file that does not list the group itself, gets the group's name;
    - **sessions:** entries from all files are combined without duplicates. Class schedules list exams and credit tests
      too, and when the session is rescheduled the two disagree, so the **newer file** wins: a newer session schedule
      drops the class schedule's exams, credit tests and consultations of the same subject on other days. An entry at
@@ -67,16 +70,26 @@ up to three times with growing delays, so a single hiccup of the site does not f
 ## Running
 
 ```bash
-dotnet test                                    # tests against saved pages and files, no network
-dotnet run --project src/Paraplan.Parsers.Vsu  # crawl the site, fetch new files and parse everything
+dotnet test                                          # tests against saved pages and files, no network
+dotnet run --project src/Paraplan.Parsers.Cli -- vsu # crawl the site, fetch new files and parse everything
 ```
 
-At a terminal the run shows progress bars, a table of files per page and the merge decisions grouped by what needs
-a look first (`TerminalView`, built on [Spectre.Console](https://spectreconsole.net)). In CI and pipes it writes
-plain lines instead (`PlainView`), with errors as `ERROR …` on stderr and, in GitHub Actions, as annotations.
-`Pipeline` itself never writes to the console: it tells an `IView` what happened.
+The run is shown by `RunView` from [Paraplan.Parsers.Terminal](../Paraplan.Parsers.Terminal), the same way for
+every parser; `VsuView` turns what `Pipeline` reports into its stages and details. `Pipeline` itself never writes to
+the console. How it looks depends on where it runs:
 
-Options (`dotnet run --project src/Paraplan.Parsers.Vsu -- --help`):
+- **At a terminal**: the logo, then each stage with a spinner, a progress bar, its speed and the time left, the stages
+  still to come below. When a stage ends, one line with its result stays, followed by a table of files per page and
+  the merge decisions grouped by what needs a look first. The run ends with a card: the result, where the time went
+  and a link to the output.
+- **In GitHub Actions**: every stage is a collapsible group in the log, ambiguous merges and errors are annotations
+  on the run's page, and the job summary gets a table of stages.
+- **In a plain log** (pipes, `NO_COLOR`, `--plain`): the same lines with no colors and nothing redrawn.
+
+Everywhere but at a terminal errors end the run as `ERROR …` lines on stderr: the Source check collects them by that
+prefix. Ctrl+C stops the run with exit code 130, keeping the files downloaded so far and the manifest.
+
+Options (`dotnet run --project src/Paraplan.Parsers.Cli -- vsu --help`):
 
 | Option | Description |
 |---|---|
@@ -84,10 +97,10 @@ Options (`dotnet run --project src/Paraplan.Parsers.Vsu -- --help`):
 | `--offline` | Parse the files downloaded by the last run, without going online. Handy when working on a parser. |
 | `--include-past` | Keep the past. By default the output starts yesterday, so today is never cut off. |
 | `-o`, `--output <file>` | Write the merged schedule (and where it came from) to a JSON file. |
-| `--plain` | Plain lines instead of progress bars and tables. The default when the output is not a terminal (CI, pipes). |
+| `--plain` | A plain log: no colors, no progress redrawn in place. The default when the output is not a terminal or `NO_COLOR` is set. |
 
 ```bash
-dotnet run --project src/Paraplan.Parsers.Vsu -- --offline --output parsed.json
+dotnet run --project src/Paraplan.Parsers.Cli -- vsu --offline --output parsed.json
 ```
 
 Exit code `1` means at least one page failed to download or parse, the parsed data is implausible, or nothing was found.

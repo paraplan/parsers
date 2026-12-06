@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The `paraplan` command: every parser behind one entry point, with a menu when started with nothing. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>paraplan</AssemblyName>
+    <RootNamespace>Paraplan.Parsers.Cli</RootNamespace>
+    <Version>0.1.0</Version>
+    <UsesCommon>false</UsesCommon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" Version="3.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Paraplan.Parsers.Terminal\Paraplan.Parsers.Terminal.csproj" />
+    <ProjectReference Include="..\Paraplan.Parsers.Vsu\Paraplan.Parsers.Vsu.csproj" />
+    <ProjectReference Include="..\Paraplan.Parsers.Vstu\Paraplan.Parsers.Vstu.csproj" />
+    <ProjectReference Include="..\Paraplan.Parsers.Vsce\Paraplan.Parsers.Vsce.csproj" />
+  </ItemGroup>
+
+</Project>

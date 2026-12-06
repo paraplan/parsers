@@ -4,8 +4,8 @@ using Paraplan.Parsers.Vsu.Discovery;
 using Paraplan.Parsers.Vsu.Fetching;
 using Paraplan.Parsers.Vsu.Merging;
 using Paraplan.Parsers.Vsu.Parsing;
+using Paraplan.Parsers.Terminal;
 using Paraplan.Parsers.Vsu.Views;
-using Polly.Timeout;
 
 namespace Paraplan.Parsers.Vsu;
 
@@ -13,27 +13,18 @@ namespace Paraplan.Parsers.Vsu;
 /// <param name="view">Shows the run; the pipeline itself never writes to the console.</param>
 /// <param name="data">Where the archive and the manifest live.</param>
 /// <param name="offline">Skip Discovery and Fetch; parse what the last run downloaded.</param>
-/// <param name="includePast">Keep the past; by default the output starts yesterday.</param>
+/// <param name="from">The first day of the output; null keeps the past.</param>
 /// <param name="output">Where to write the parsed data as JSON, if anywhere.</param>
-internal sealed class Pipeline(IView view, DirectoryInfo data, bool offline, bool includePast, FileInfo? output)
+internal sealed class Pipeline(VsuView view, DirectoryInfo data, bool offline, DateOnly? from, FileInfo? output)
 {
-    // The client's own timeout stops at response headers; this one also covers reading the body, retries included.
-    private static readonly TimeSpan FileTimeout = TimeSpan.FromMinutes(3);
-
     // Files slower than this to parse are pointed out: usually a sign of trouble in a parser.
     private static readonly TimeSpan SlowParse = TimeSpan.FromSeconds(1);
 
     private readonly List<string> _errors = [];
 
-    /// <summary>
-    /// Where the output starts by default. A day of margin instead of a time zone: wherever the parser runs,
-    /// today in Vitebsk is never cut off.
-    /// </summary>
-    private static DateOnly Yesterday() => DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
-
     public async Task<int> RunAsync(CancellationToken cancellationToken)
     {
-        view.Start();
+        view.Start(offline, data);
         var started = Stopwatch.GetTimestamp();
         var manifest = Manifest.Load(Path.Combine(data.FullName, "manifest.json"));
         var archive = new Archive(data.FullName);
@@ -42,20 +33,18 @@ internal sealed class Pipeline(IView view, DirectoryInfo data, bool offline, boo
             ? FromArchive(manifest, archive)
             : await FromSiteAsync(manifest, archive, cancellationToken);
 
-        var parseStarted = Stopwatch.GetTimestamp();
-        var (parsed, slow) = await view.StageAsync("Parsing", files.Count, progress => Task.FromResult(Parse(files, progress)));
-        view.Parsed(parsed, slow, Stopwatch.GetElapsedTime(parseStarted));
+        var (parsed, slow) = await view.StageAsync(
+            "Parse", progress => Task.FromResult(Parse(files, progress)), files.Count, "files");
+        view.Parsed(parsed, slow);
 
-        var from = includePast ? (DateOnly?)null : Yesterday();
-        var merged = Merge(parsed, from);
+        var merged = await view.StageAsync(
+            "Merge", _ => Task.FromResult(Merger.Merge(parsed.Where(p => p.Error is null).ToList(), from)));
+        view.Merged(merged, from);
 
         if (output is not null)
-        {
             Report.Write(output, parsed, merged, from);
-            view.Written(output);
-        }
 
-        view.Finished(_errors, Stopwatch.GetElapsedTime(started));
+        view.Finished(_errors, merged, output, Stopwatch.GetElapsedTime(started));
 
         // A non-zero exit code tells CI that something is wrong with the source.
         return _errors.Count == 0 && files.Count > 0 ? 0 : 1;
@@ -63,34 +52,39 @@ internal sealed class Pipeline(IView view, DirectoryInfo data, bool offline, boo
 
     private async Task<List<LocalFile>> FromSiteAsync(Manifest manifest, Archive archive, CancellationToken cancellationToken)
     {
-        using var http = Http.Create(onRetry: view.Retry);
+        using var http = Http.Create(onRetry: view.Retry, version: VsuBrand.Brand.Version);
 
-        var discoveryStarted = Stopwatch.GetTimestamp();
-        var crawl = await view.StageAsync("Discovering schedules on vsu.by", null, progress =>
-            new Crawler(http).CrawlAsync(step => progress.Advance(step.Faculty?.Name ?? "faculty list"), cancellationToken));
+        var crawl = await view.StageAsync("Discovery", progress =>
+            new Crawler(http).CrawlAsync(step =>
+            {
+                // The faculty list tells how many pages follow: one per faculty, and the master's one.
+                if (step.Faculty is null)
+                    progress.SetTotal(step.Found + 2);
+                progress.Advance(step.Faculty?.Name ?? "faculty list");
+            }, cancellationToken), unit: "pages");
         _errors.AddRange(crawl.Errors.Select(e => $"{e.Page}: {e.Message}"));
-        view.Discovered(crawl, Stopwatch.GetElapsedTime(discoveryStarted));
+        view.Discovered(crawl);
 
-        var fetchStarted = Stopwatch.GetTimestamp();
         var fetcher = new Fetcher(http, archive, manifest);
         var fetched = new List<FetchedFile>();
         var files = new List<LocalFile>();
 
         try
         {
-            await view.StageAsync("Fetching files", crawl.Files.Count, async progress =>
+            await view.StageAsync("Fetch", async progress =>
             {
                 // Page by page, so the output follows the site.
                 foreach (var file in crawl.Faculties.SelectMany(faculty => crawl.Files.Where(f => f.Faculty == faculty)))
                 {
+                    progress.Show($"{file.Faculty.Name} › {file.Title}");
                     var fileStarted = Stopwatch.GetTimestamp();
                     var outcome = await FetchAsync(fetcher, manifest, archive, file, files, cancellationToken);
                     fetched.Add(new FetchedFile(file, outcome, Stopwatch.GetElapsedTime(fileStarted)));
-                    progress.Advance(file.Title);
+                    progress.Advance();
                 }
 
                 return fetched;
-            });
+            }, crawl.Files.Count, "files");
         }
         finally
         {
@@ -98,7 +92,7 @@ internal sealed class Pipeline(IView view, DirectoryInfo data, bool offline, boo
             manifest.Save();
         }
 
-        view.Fetched(crawl.Faculties, fetched, Stopwatch.GetElapsedTime(fetchStarted));
+        view.Fetched(crawl.Faculties, fetched);
         return files;
     }
 
@@ -108,9 +102,7 @@ internal sealed class Pipeline(IView view, DirectoryInfo data, bool offline, boo
     {
         try
         {
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(FileTimeout);
-            var result = await fetcher.FetchAsync(file, timeout.Token);
+            var result = await Http.WithinTimeAsync(token => fetcher.FetchAsync(file, token), cancellationToken);
             files.Add(new LocalFile(file, result.Path, manifest.Find(file.Url)?.Published ?? DateTimeOffset.UtcNow));
 
             return result.Status switch
@@ -120,8 +112,7 @@ internal sealed class Pipeline(IView view, DirectoryInfo data, bool offline, boo
                 _ => FetchOutcome.Unchanged,
             };
         }
-        catch (Exception ex) when (ex is HttpRequestException or TimeoutRejectedException ||
-                                   (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
+        catch (Exception ex) when (Http.IsRequestFailure(ex, cancellationToken))
         {
             _errors.Add($"{file.Url}: {ex.Message}");
 
@@ -160,7 +151,7 @@ internal sealed class Pipeline(IView view, DirectoryInfo data, bool offline, boo
         if (files.Count == 0)
             _errors.Add("Nothing downloaded yet: run once without --offline.");
 
-        view.ReadArchive(data, files.Count);
+        view.ReadArchive(files.Count);
         return files;
     }
 
@@ -171,11 +162,14 @@ internal sealed class Pipeline(IView view, DirectoryInfo data, bool offline, boo
 
         foreach (var (file, path, published, fetchError) in files)
         {
-            progress.Advance(file.Title);
-
             // The academic calendar is a big sheet and certainly not a schedule: not worth loading.
             if (file.Kind == ScheduleKind.Calendar)
+            {
+                progress.Advance();
                 continue;
+            }
+
+            progress.Show(file.Title);
 
             var fileStarted = Stopwatch.GetTimestamp();
             var sha256 = Path.GetFileNameWithoutExtension(path); // The archive names files by their hash.
@@ -217,6 +211,8 @@ internal sealed class Pipeline(IView view, DirectoryInfo data, bool offline, boo
 
             if (Stopwatch.GetElapsedTime(fileStarted) is var took && took > SlowParse)
                 slow.Add(new SlowFile(file, took));
+
+            progress.Advance();
         }
 
         _errors.AddRange(parsed.Where(p => p.Error is not null).Select(p => $"{p.File.Url}: {p.Error}"));
@@ -225,14 +221,6 @@ internal sealed class Pipeline(IView view, DirectoryInfo data, bool offline, boo
         _errors.AddRange(parsed.SelectMany(p => p.Problems.Select(problem => $"{p.File.Url}: implausible data: {problem}")));
 
         return (parsed, slow);
-    }
-
-    private MergedSchedule Merge(IReadOnlyList<ParsedFile> parsed, DateOnly? from)
-    {
-        var started = Stopwatch.GetTimestamp();
-        var merged = Merger.Merge(parsed.Where(p => p.Error is null).ToList(), from);
-        view.Merged(merged, from, Stopwatch.GetElapsedTime(started));
-        return merged;
     }
 
     /// <summary>A schedule file, where its content is on disk and when that version appeared on the site.</summary>
