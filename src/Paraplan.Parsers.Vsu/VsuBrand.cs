@@ -1,9 +1,13 @@
+using Paraplan.Parsers.Terminal;
+using Spectre.Console;
+
 namespace Paraplan.Parsers.Vsu;
 
-/// <summary>The logo and the version. Generated once with figlet (font "ANSI Shadow").</summary>
-internal static class Banner
+/// <summary>How the VSU parser presents itself: its logo in the terminal's own blue.</summary>
+internal static class VsuBrand
 {
-    public const string Logo = """
+    /// <summary>Generated once with figlet (font "ANSI Shadow").</summary>
+    private const string Logo = """
         ██╗   ██╗███████╗██╗   ██╗    ██████╗  █████╗ ██████╗ ███████╗███████╗██████╗
         ██║   ██║██╔════╝██║   ██║    ██╔══██╗██╔══██╗██╔══██╗██╔════╝██╔════╝██╔══██╗
         ██║   ██║███████╗██║   ██║    ██████╔╝███████║██████╔╝███████╗█████╗  ██████╔╝
@@ -12,5 +16,5 @@ internal static class Banner
           ╚═══╝  ╚══════╝ ╚═════╝     ╚═╝     ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚══════╝╚═╝  ╚═╝
         """;
 
-    public static string Version => ParserInfo.Version;
+    public static readonly Brand Brand = new("vsu", "VSU", "Vitebsk State University", Logo, Color.Blue, ParserInfo.Version);
 }

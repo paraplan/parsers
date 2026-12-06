@@ -1,0 +1,52 @@
+﻿{
+  Out:
+[ TEST ]
+Paraplan · Test University schedule parser · v1.2.3
+/data
+
+::group::Fetch
+   ↻ a.xlsx: 503, retrying in 1 s
+ ⚠ Fetch      3 files: 1 new · 1 kept · 1 failed 4.5 s
+   + a.xlsx
+   ⟲ b.xlsx
+::warning title=Kept::b.xlsx: kept from the last run
+::endgroup::
+::group::Parse
+ ✓ Parse      2 class schedules · 40 lessons 400 ms
+::endgroup::
+
+::error::https://example.org/files/c%2520d.xlsx: 404 Not Found
+╭─✗ 1 error · 4.9 s────────────────────────────────────────────────────────╮
+│ 12 groups · 40 group days                                                │
+│ ████████████████████████████████████████████████████████████████████████ │
+│ ■ Fetch 4.5 s                      ■ Parse 400 ms                        │
+│ → /data/parsed.json                                                      │
+╰──────────────────────────────────────────────────────────────────────────╯
+,
+  Errors:
+ERROR https://example.org/files/c%20d.xlsx: 404 Not Found
+,
+  Summary:
+### ✗ TEST · Test University
+
+12 groups · 40 group days · 4.9 s
+
+| | Stage | Result | Time |
+|---|---|---|---:|
+| ⚠ | Fetch | 3 files: 1 new · 1 kept · 1 failed | 4.5 s |
+| ✓ | Parse | 2 class schedules · 40 lessons | 400 ms |
+
+#### Errors (1)
+
+```text
+https://example.org/files/c%20d.xlsx: 404 Not Found
+```
+
+<details><summary>Warnings (1)</summary>
+
+- Kept: b.xlsx: kept from the last run
+
+</details>
+
+
+}

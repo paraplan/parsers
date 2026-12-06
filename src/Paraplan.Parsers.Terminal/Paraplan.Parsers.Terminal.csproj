@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    How every parser shows a run: in a terminal, in GitHub Actions and in plain logs. Not named «Console»:
+    a namespace Paraplan.Parsers.Console would hide System.Console from every parser.
+  -->
+  <PropertyGroup>
+    <UsesCommon>false</UsesCommon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Spectre.Console" Version="0.57.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Paraplan.Parsers.Terminal.Tests" />
+  </ItemGroup>
+
+</Project>

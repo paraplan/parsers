@@ -71,10 +71,20 @@ dotnet test                                    # tests against saved pages and f
 dotnet run --project src/Paraplan.Parsers.Vsu  # crawl the site, fetch new files and parse everything
 ```
 
-At a terminal the run shows progress bars, a table of files per page and the merge decisions grouped by what needs
-a look first (`TerminalView`, built on [Spectre.Console](https://spectreconsole.net)). In CI and pipes it writes
-plain lines instead (`PlainView`), with errors as `ERROR …` on stderr and, in GitHub Actions, as annotations.
-`Pipeline` itself never writes to the console: it tells an `IView` what happened.
+The run is shown by `RunView` from [Paraplan.Parsers.Terminal](../Paraplan.Parsers.Terminal), the same way for
+every parser; `VsuView` turns what `Pipeline` reports into its stages and details. `Pipeline` itself never writes to
+the console. How it looks depends on where it runs:
+
+- **At a terminal**: the logo, then each stage with a spinner, a progress bar, its speed and the time left, the stages
+  still to come below. When a stage ends, one line with its result stays, followed by a table of files per page and
+  the merge decisions grouped by what needs a look first. The run ends with a card: the result, where the time went
+  and a link to the output.
+- **In GitHub Actions**: every stage is a collapsible group in the log, ambiguous merges and errors are annotations
+  on the run's page, and the job summary gets a table of stages.
+- **In a plain log** (pipes, `NO_COLOR`, `--plain`): the same lines with no colors and nothing redrawn.
+
+Everywhere but at a terminal errors end the run as `ERROR …` lines on stderr: the Source check collects them by that
+prefix. Ctrl+C stops the run with exit code 130, keeping the files downloaded so far and the manifest.
 
 Options (`dotnet run --project src/Paraplan.Parsers.Vsu -- --help`):
 
@@ -84,7 +94,7 @@ Options (`dotnet run --project src/Paraplan.Parsers.Vsu -- --help`):
 | `--offline` | Parse the files downloaded by the last run, without going online. Handy when working on a parser. |
 | `--include-past` | Keep the past. By default the output starts yesterday, so today is never cut off. |
 | `-o`, `--output <file>` | Write the merged schedule (and where it came from) to a JSON file. |
-| `--plain` | Plain lines instead of progress bars and tables. The default when the output is not a terminal (CI, pipes). |
+| `--plain` | A plain log: no colors, no progress redrawn in place. The default when the output is not a terminal or `NO_COLOR` is set. |
 
 ```bash
 dotnet run --project src/Paraplan.Parsers.Vsu -- --offline --output parsed.json

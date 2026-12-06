@@ -89,14 +89,21 @@ jobs:
           path: parsed.json
           if-no-files-found: ignore
 
+      # The parser colors its log and wraps stages in ::group:: lines for the run's page; the summary and the issue
+      # get the text alone. A parser on Paraplan.Parsers.Terminal writes its own summary, so the log goes under it.
       - name: Summary
         if: always()
         run: |
+          if [ -f run.log ]; then
+            sed -e 's/\x1b\[[0-9;]*m//g' run.log | grep -v '^::' > clean.log || true
+          fi
           {
-            echo "### Source check: ${{ matrix.parser }}"
+            echo "<details><summary>Log of ${{ matrix.parser }}</summary>"
+            echo
             echo '```'
-            cat run.log 2>/dev/null || echo 'No output.'
+            cat clean.log 2>/dev/null || echo 'No output.'
             echo '```'
+            echo "</details>"
           } >> "$GITHUB_STEP_SUMMARY"
 
       # Only the steps that call `gh` get the token: the parser and its packages have no use for it.
@@ -116,8 +123,8 @@ jobs:
             echo "**Run:** $RUN_URL"
             echo "**Branch:** \`$BRANCH\` · **Trigger:** \`$TRIGGER\`"
             echo
-            if [ -f run.log ]; then
-              errors=$(grep '^ERROR' run.log | cut -c1-400 | head -n 50)
+            if [ -f clean.log ]; then
+              errors=$(grep '^ERROR' clean.log | cut -c1-400 | head -n 50)
               if [ -n "$errors" ]; then
                 echo "#### Errors"
                 echo '```'
@@ -127,7 +134,7 @@ jobs:
               echo "<details><summary>Last lines of the log</summary>"
               echo
               echo '```'
-              tail -n 40 run.log | cut -c1-400
+              tail -n 40 clean.log | cut -c1-400
               echo '```'
               echo "</details>"
             else

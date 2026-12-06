@@ -16,10 +16,12 @@ The same short name in lowercase is the parser's slug: `vsu` for folders, labels
 ```
 Directory.Build.props               settings every project shares: target framework, nullable, invariant globalization
 src/Paraplan.Parsers.Common/        code more than one parser needs: HTTP with retries, the archive, text cleanup, shared enums
+src/Paraplan.Parsers.Terminal/      how a run looks: at a terminal, in GitHub Actions and in a plain log
 src/Paraplan.Parsers.<Name>/        one project per parser, with a README on its source and rules
 tests/Directory.Build.props         settings and packages every test project shares: xUnit, Verify, fixtures
 tests/Shared/                       helpers compiled into every test project, such as the Verify settings
 tests/Paraplan.Parsers.Common.Tests/
+tests/Paraplan.Parsers.Terminal.Tests/
 tests/Paraplan.Parsers.<Name>.Tests/
 raw/<slug>/                         downloaded files and the manifest of each parser; not committed
 ```

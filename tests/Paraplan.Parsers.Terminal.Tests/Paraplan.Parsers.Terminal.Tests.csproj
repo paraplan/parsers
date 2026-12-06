@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <UsesCommon>false</UsesCommon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Paraplan.Parsers.Terminal\Paraplan.Parsers.Terminal.csproj" />
+  </ItemGroup>
+
+</Project>

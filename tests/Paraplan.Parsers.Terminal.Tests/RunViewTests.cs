@@ -1,0 +1,91 @@
+using System.Text.RegularExpressions;
+using Spectre.Console;
+
+namespace Paraplan.Parsers.Terminal.Tests;
+
+/// <summary>One made-up run, as each kind of log shows it. The terminal's live view is checked by hand.</summary>
+public sealed partial class RunViewTests : IDisposable
+{
+    private static readonly Brand Brand = new("test", "TEST", "Test University", "[ TEST ]", Color.Blue, "1.2.3");
+
+    private readonly ManualTime _time = new();
+    private readonly StringWriter _out = new();
+    private readonly StringWriter _errors = new();
+    private readonly TempDirectory _dir = new();
+
+    [Fact]
+    public async Task Plain_log()
+    {
+        await Run(OutputMode.Plain, github: null);
+
+        await Verify(new { Out = _out.ToString(), Errors = _errors.ToString() }).UseDirectory("Snapshots");
+    }
+
+    [Fact]
+    public async Task GitHub_Actions_log_and_job_summary()
+    {
+        var summary = Path.Combine(_dir, "summary.md");
+        await Run(OutputMode.GitHubActions, new GitHubActions(summary));
+
+        var log = _out.ToString();
+        await Verify(new { Out = Ansi().Replace(log, ""), Errors = _errors.ToString(), Summary = File.ReadAllText(summary) }).UseDirectory("Snapshots");
+    }
+
+    [Fact]
+    public async Task GitHub_Actions_log_uses_the_terminal_palette_only()
+    {
+        Assert.SkipWhen(OutputModes.NoColor, "NO_COLOR is set");
+        await Run(OutputMode.GitHubActions, github: null);
+
+        // Codes of the 16 palette colors, bold and reset: never 256-color or RGB codes, which ignore the theme.
+        var codes = Ansi().Matches(_out.ToString()).Select(m => m.Groups[1].Value).ToHashSet();
+        Assert.NotEmpty(codes);
+        Assert.All(codes, code => Assert.Matches(@"^(0|1|3[0-7]|9[0-7])(;(1|3[0-7]|9[0-7]))*$", code));
+    }
+
+    private async Task Run(OutputMode mode, GitHubActions? github)
+    {
+        var view = new RunView(Brand, mode, RunView.CreateConsole(mode, _out), _errors, github, _time);
+        view.Start(["Fetch", "Parse"], "/data");
+
+        await view.StageAsync("Fetch", progress =>
+        {
+            foreach (var file in new[] { "a.xlsx", "b.xlsx", "c.xlsx" })
+            {
+                progress.Show(file);
+                _time.Advance(TimeSpan.FromSeconds(1.5));
+                progress.Advance();
+            }
+
+            view.Retry("a.xlsx: 503, retrying in 1 s");
+            return Task.FromResult(3);
+        }, total: 3, unit: "files");
+        view.Done("3 files: 1 new · 1 kept · 1 failed", StageStatus.Warning);
+        view.List(["+ a.xlsx", "⟲ b.xlsx"], Markup.Escape, liveLimit: 1);
+        view.Annotate(AnnotationLevel.Warning, "b.xlsx: kept from the last run", "Kept");
+
+        await view.StageAsync("Parse", _ =>
+        {
+            _time.Advance(TimeSpan.FromMilliseconds(400));
+            return Task.FromResult(0);
+        });
+        view.Done("2 class schedules · 40 lessons");
+
+        view.Finish(new RunResult(
+            ["https://example.org/files/c%20d.xlsx: 404 Not Found"],
+            "12 groups · 40 group days",
+            TimeSpan.FromSeconds(4.9),
+            new FileInfo("/data/parsed.json")));
+    }
+
+    /// <summary>Select Graphic Rendition: colors and bold.</summary>
+    [GeneratedRegex(@"\x1b\[([0-9;]*)m")]
+    private static partial Regex Ansi();
+
+    public void Dispose()
+    {
+        _out.Dispose();
+        _errors.Dispose();
+        _dir.Dispose();
+    }
+}

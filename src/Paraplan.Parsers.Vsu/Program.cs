@@ -1,8 +1,8 @@
 using System.CommandLine;
 using System.Text;
+using Paraplan.Parsers.Terminal;
 using Paraplan.Parsers.Vsu;
 using Paraplan.Parsers.Vsu.Views;
-using Spectre.Console;
 
 var data = new Option<DirectoryInfo>("--data", "-d")
 {
@@ -28,7 +28,7 @@ var output = new Option<FileInfo?>("--output", "-o")
 
 var plain = new Option<bool>("--plain")
 {
-    Description = "Plain lines instead of progress bars and tables. The default when the output is not a terminal.",
+    Description = "Plain text: no colors, no progress redrawn. The default when the output is not a terminal or NO_COLOR is set.",
 };
 
 var root = new RootCommand("Downloads and parses the schedules of Vitebsk State University (vsu.by).")
@@ -40,19 +40,26 @@ var root = new RootCommand("Downloads and parses the schedules of Vitebsk State 
     plain,
 };
 
-root.SetAction((result, cancellationToken) =>
+root.SetAction(async (result, cancellationToken) =>
 {
     // Box drawing and Cyrillic need UTF-8; some terminals (e.g. on Windows) default to another encoding.
+    // Set before the view is created: it decides by the encoding whether the console can show Unicode.
     Console.OutputEncoding = Encoding.UTF8;
 
-    // Progress bars and tables only where a person watches: CI logs and pipes get plain lines.
-    IView view = result.GetValue(plain) || !AnsiConsole.Profile.Capabilities.Interactive
-        ? new PlainView()
-        : new TerminalView();
-
+    var run = RunView.Create(VsuBrand.Brand, OutputModes.Detect(result.GetValue(plain)));
     var pipeline = new Pipeline(
-        view, result.GetValue(data)!, result.GetValue(offline), result.GetValue(includePast), result.GetValue(output));
-    return pipeline.RunAsync(cancellationToken);
+        new VsuView(run), result.GetValue(data)!, result.GetValue(offline), result.GetValue(includePast), result.GetValue(output));
+
+    try
+    {
+        return await pipeline.RunAsync(cancellationToken);
+    }
+    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+    {
+        // Ctrl+C: the pipeline has already saved the manifest, so what was downloaded is not fetched again.
+        run.Interrupted("downloaded files and the manifest are kept");
+        return 130;
+    }
 });
 
 return await root.Parse(args).InvokeAsync();
