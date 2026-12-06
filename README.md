@@ -15,9 +15,10 @@ The same short name in lowercase is the parser's slug: `vsu` for folders, labels
 
 ```
 Directory.Build.props               settings every project shares: target framework, nullable, invariant globalization
+src/Paraplan.Parsers.Cli/           the `paraplan` command: every parser behind one entry point, with a menu
 src/Paraplan.Parsers.Common/        code more than one parser needs: HTTP with retries, the archive, text cleanup, shared enums
 src/Paraplan.Parsers.Terminal/      how a run looks: at a terminal, in GitHub Actions and in a plain log
-src/Paraplan.Parsers.<Name>/        one project per parser, with a README on its source and rules
+src/Paraplan.Parsers.<Name>/        one library per parser, with its `paraplan <slug>` command and a README on its source and rules
 tests/Directory.Build.props         settings and packages every test project shares: xUnit, Verify, fixtures
 tests/Shared/                       helpers compiled into every test project, such as the Verify settings
 tests/Paraplan.Parsers.Common.Tests/
@@ -26,16 +27,22 @@ tests/Paraplan.Parsers.<Name>.Tests/
 raw/<slug>/                         downloaded files and the manifest of each parser; not committed
 ```
 
-A project file keeps only what is its own: its packages, references and, for a parser, `OutputType` and `Version`.
+A project file keeps only what is its own: its packages, references and, for a parser, its `Version`.
 
 ## Running
 
 ```bash
-dotnet test                                    # every parser's tests, against saved pages and files, no network
-dotnet run --project src/Paraplan.Parsers.Vsu  # crawl the site, fetch new files and parse everything
-dotnet run --project src/Paraplan.Parsers.Vstu # fetch every group from the API and parse it
-dotnet run --project src/Paraplan.Parsers.Vsu -- --offline --output parsed.json
+dotnet test                                          # every parser's tests, against saved pages and files, no network
+dotnet run --project src/Paraplan.Parsers.Cli        # a menu: pick a parser and its options
+dotnet run --project src/Paraplan.Parsers.Cli -- vsu # crawl the site, fetch new files and parse everything
+dotnet run --project src/Paraplan.Parsers.Cli -- vstu --offline --output parsed.json
+dotnet run --project src/Paraplan.Parsers.Cli -- all --offline
 ```
+
+Every parser runs through one command, `paraplan`: `paraplan <slug>` runs one parser, `paraplan all` runs them
+one after another and ends with a line for each. Started with nothing at a terminal, it asks which parser to run and
+with which options, then shows the command line it ran. Each parser's README describes its options and exit codes;
+`paraplan <slug> --help` lists them too.
 
 Each parser keeps its downloads in `raw/<slug>/` in the repository root, so a run fetches only what has changed.
 Options and the exit code are described in each parser's README.

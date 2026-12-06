@@ -67,8 +67,8 @@ up to three times with growing delays, so a single hiccup of the site does not f
 ## Running
 
 ```bash
-dotnet test                                    # tests against saved pages and files, no network
-dotnet run --project src/Paraplan.Parsers.Vsu  # crawl the site, fetch new files and parse everything
+dotnet test                                          # tests against saved pages and files, no network
+dotnet run --project src/Paraplan.Parsers.Cli -- vsu # crawl the site, fetch new files and parse everything
 ```
 
 The run is shown by `RunView` from [Paraplan.Parsers.Terminal](../Paraplan.Parsers.Terminal), the same way for
@@ -86,7 +86,7 @@ the console. How it looks depends on where it runs:
 Everywhere but at a terminal errors end the run as `ERROR …` lines on stderr: the Source check collects them by that
 prefix. Ctrl+C stops the run with exit code 130, keeping the files downloaded so far and the manifest.
 
-Options (`dotnet run --project src/Paraplan.Parsers.Vsu -- --help`):
+Options (`dotnet run --project src/Paraplan.Parsers.Cli -- vsu --help`):
 
 | Option | Description |
 |---|---|
@@ -97,7 +97,7 @@ Options (`dotnet run --project src/Paraplan.Parsers.Vsu -- --help`):
 | `--plain` | A plain log: no colors, no progress redrawn in place. The default when the output is not a terminal or `NO_COLOR` is set. |
 
 ```bash
-dotnet run --project src/Paraplan.Parsers.Vsu -- --offline --output parsed.json
+dotnet run --project src/Paraplan.Parsers.Cli -- vsu --offline --output parsed.json
 ```
 
 Exit code `1` means at least one page failed to download or parse, the parsed data is implausible, or nothing was found.

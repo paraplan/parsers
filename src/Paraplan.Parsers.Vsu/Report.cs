@@ -54,7 +54,7 @@ public static class Report
         JsonSerializer.Serialize(new
         {
             SchemaVersion,
-            Parser = $"parser-vsu {ParserInfo.Version}",
+            Parser = $"parser-vsu {VsuBrand.Brand.Version}",
             GeneratedAt = generatedAt,
             From = from,
             Files = files.Select(f => new

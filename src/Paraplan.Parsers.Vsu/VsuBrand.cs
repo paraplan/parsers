@@ -16,5 +16,5 @@ internal static class VsuBrand
           ╚═══╝  ╚══════╝ ╚═════╝     ╚═╝     ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚══════╝╚═╝  ╚═╝
         """;
 
-    public static readonly Brand Brand = new("vsu", "VSU", "Vitebsk State University", Logo, Color.Blue, ParserInfo.Version);
+    public static readonly Brand Brand = new("vsu", "VSU", "Vitebsk State University", Logo, Color.Blue, ParserInfo.VersionOf(typeof(VsuBrand).Assembly));
 }

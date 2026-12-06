@@ -21,10 +21,12 @@ public static class Http
     /// <param name="onRetry">Told about every retry, to show it in the output.</param>
     /// <param name="transport">The handler that actually sends requests; replaced in tests.</param>
     /// <param name="retryDelay">The delay before the first retry; shortened in tests.</param>
+    /// <param name="version">The parser's version, for the User-Agent the sites see.</param>
     public static HttpClient Create(
         Action<string>? onRetry = null,
         HttpMessageHandler? transport = null,
-        TimeSpan? retryDelay = null)
+        TimeSpan? retryDelay = null,
+        string version = "0.0.0")
     {
         var pipeline = new ResiliencePipelineBuilder<HttpResponseMessage>()
             .AddRetry(new HttpRetryStrategyOptions
@@ -48,7 +50,7 @@ public static class Http
         };
 
         var client = new HttpClient(handler) { Timeout = TotalTimeout };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd($"ParaplanParser/{ParserInfo.Version} (+https://github.com/paraplan/parsers)");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd($"ParaplanParser/{version} (+https://github.com/paraplan/parsers)");
         return client;
     }
 

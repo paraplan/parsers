@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Paraplan.Parsers.Cli/Paraplan.Parsers.Cli.csproj" />
     <Project Path="src/Paraplan.Parsers.Common/Paraplan.Parsers.Common.csproj" />
     <Project Path="src/Paraplan.Parsers.Vsu/Paraplan.Parsers.Vsu.csproj" />
     <Project Path="src/Paraplan.Parsers.Terminal/Paraplan.Parsers.Terminal.csproj" />

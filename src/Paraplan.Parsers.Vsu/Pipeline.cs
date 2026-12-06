@@ -63,7 +63,7 @@ internal sealed class Pipeline(VsuView view, DirectoryInfo data, bool offline, b
 
     private async Task<List<LocalFile>> FromSiteAsync(Manifest manifest, Archive archive, CancellationToken cancellationToken)
     {
-        using var http = Http.Create(onRetry: view.Retry);
+        using var http = Http.Create(onRetry: view.Retry, version: VsuBrand.Brand.Version);
 
         var crawl = await view.StageAsync("Discovery", progress =>
             new Crawler(http).CrawlAsync(step =>

@@ -36,7 +36,7 @@ public static class Report
         JsonSerializer.Serialize(new
         {
             SchemaVersion,
-            Parser = $"parser-vstu {ParserInfo.Version}",
+            Parser = $"parser-vstu {VstuBrand.Brand.Version}",
             GeneratedAt = generatedAt,
             From = from,
             Week = parsed.Week is { } week ? new { week.Date, week.Number } : null,

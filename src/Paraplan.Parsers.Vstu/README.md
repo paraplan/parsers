@@ -75,8 +75,8 @@ the session, a group without classes.
 ## Running
 
 ```bash
-dotnet run --project src/Paraplan.Parsers.Vstu                                  # fetch everything and parse
-dotnet run --project src/Paraplan.Parsers.Vstu -- --offline --output parsed.json
+dotnet run --project src/Paraplan.Parsers.Cli -- vstu # fetch everything and parse
+dotnet run --project src/Paraplan.Parsers.Cli -- vstu --offline --output parsed.json
 ```
 
 | Option | Description |

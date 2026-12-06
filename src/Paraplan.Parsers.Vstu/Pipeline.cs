@@ -84,7 +84,7 @@ internal sealed class Pipeline(VstuView view, DirectoryInfo data, bool offline, 
     /// </summary>
     private async Task<List<SourceResponse>> FromApiAsync(Manifest manifest, Archive archive, CancellationToken cancellationToken)
     {
-        using var http = Http.Create(onRetry: view.Retry);
+        using var http = Http.Create(onRetry: view.Retry, version: VstuBrand.Brand.Version);
         var source = new Source(http, archive, manifest);
         var responses = new List<SourceResponse>();
 

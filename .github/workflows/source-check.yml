@@ -26,11 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - parser: vsu
-            project: Paraplan.Parsers.Vsu
-          - parser: vstu
-            project: Paraplan.Parsers.Vstu
+        parser: [vsu, vstu]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # A run started by hand while the daily one is going waits for it: otherwise both could open an issue.
@@ -63,10 +59,10 @@ jobs:
       - name: Fetch and parse
         shell: bash
         env:
-          PROJECT: src/${{ matrix.project }}
+          PARSER: ${{ matrix.parser }}
           SIMULATE_FAILURE: ${{ inputs.simulate-failure }}
         run: |
-          dotnet run --project "$PROJECT" --configuration Release -- --data "$DATA" --output parsed.json 2>&1 | tee run.log
+          dotnet run --project src/Paraplan.Parsers.Cli --configuration Release -- "$PARSER" --data "$DATA" --output parsed.json 2>&1 | tee run.log
           if [ "$SIMULATE_FAILURE" = "true" ]; then
             echo "ERROR Simulated failure, started by hand to try the issue reporting." | tee -a run.log
             exit 1

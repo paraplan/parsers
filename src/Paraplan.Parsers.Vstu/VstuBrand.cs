@@ -17,5 +17,5 @@ internal static class VstuBrand
         """;
 
     public static readonly Brand Brand =
-        new("vstu", "VSTU", "Vitebsk State Technological University", Logo, Color.Aqua, ParserInfo.Version);
+        new("vstu", "VSTU", "Vitebsk State Technological University", Logo, Color.Aqua, ParserInfo.VersionOf(typeof(VstuBrand).Assembly));
 }
