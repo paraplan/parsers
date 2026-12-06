@@ -45,12 +45,53 @@ public class ParserTests
     }
 
     [Fact]
-    public void A_rule_that_falls_on_no_date_is_a_problem()
+    public void A_rule_that_falls_on_no_date_is_a_warning()
+    {
+        // Monday classes from a Tuesday to a Wednesday: a slip on the site, not a change of the API.
+        var parsed = Parse(
+            Rule(id: 1, day: 0, from: "2026-12-08", to: "2026-12-09"),
+            Rule(id: 2, day: 1, from: "2026-12-08", subject: "Химия"));
+
+        Assert.Empty(parsed.Problems);
+        Assert.Contains(parsed.Warnings, w => w.Contains("rule 1") && w.Contains("falls on no date"));
+        Assert.Equal("Химия", Assert.Single(Lessons(parsed)).Subject);
+    }
+
+    [Fact]
+    public void A_rule_that_ends_before_it_starts_is_a_warning()
+    {
+        // ДСУин-4 on the site: an exam from 26 to 22 December.
+        var parsed = Parse(
+            Rule(id: 1, day: 5, from: "2026-12-26", to: "2026-12-22", type: "Экзамен"),
+            Rule(id: 2, day: 0, from: "2026-12-07"));
+
+        Assert.Empty(parsed.Problems);
+        Assert.Contains(parsed.Warnings, w => w.Contains("rule 1") && w.Contains("before it starts"));
+        Assert.Single(Lessons(parsed));
+    }
+
+    [Fact]
+    public void A_one_day_rule_in_a_week_it_excludes_now_and_then_is_a_warning()
+    {
+        // Ten one-day numerator rules on numerator Mondays, and one denominator rule on a numerator Monday.
+        var right = Enumerable.Range(1, 7).Select(n => Rule(id: n, day: 0, number: n, week: "Числитель", from: "2026-12-07"))
+            .Concat(Enumerable.Range(1, 3).Select(n => Rule(id: 10 + n, day: 0, number: n, week: "Числитель", from: "2026-12-21")));
+        var wrong = Rule(id: 99, day: 0, number: 1, week: "Знаменатель", from: "2026-12-07", subject: "Химия");
+
+        var parsed = Parse([.. right, wrong]);
+
+        Assert.Empty(parsed.Problems);
+        Assert.Contains(parsed.Warnings, w => w.Contains("rule 99"));
+        Assert.Equal(10, Lessons(parsed).Count);
+    }
+
+    [Fact]
+    public void Many_one_day_rules_in_weeks_they_exclude_mean_a_miscounted_cycle()
     {
         // 7 December is in the 3rd week, a numerator one: a denominator rule cannot be on it.
         var parsed = Parse(Rule(day: 0, week: "Знаменатель", from: "2026-12-07"));
 
-        Assert.Contains(parsed.Problems, p => p.Contains("falls on no date"));
+        Assert.Contains(parsed.Problems, p => p.Contains("week cycle is likely miscounted"));
         Assert.Empty(Lessons(parsed));
     }
 

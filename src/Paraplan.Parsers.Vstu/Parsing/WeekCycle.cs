@@ -7,8 +7,8 @@ namespace Paraplan.Parsers.Vstu.Parsing;
 /// <param name="Date">A day of the week whose number is known: today on the server, see <c>/schedule/week</c>.</param>
 /// <param name="Number">The number of that week, 1 to 4.</param>
 /// <remarks>
-/// Part-time groups have one-day rules that name their week too, so a miscount shows up as a rule that falls on
-/// no date, see <see cref="Parser"/>. On real data every one of them matches.
+/// Part-time groups have one-day rules that name their week too, so a miscount shows up as many of them falling
+/// in weeks they exclude, see <see cref="Parser"/>. On real data every one of them matches.
 /// </remarks>
 public sealed record WeekCycle(DateOnly Date, int Number)
 {

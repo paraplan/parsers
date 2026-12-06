@@ -10,6 +10,9 @@ namespace Paraplan.Parsers.Vstu.Parsing;
 /// </remarks>
 public static class Parser
 {
+    /// <summary>The cycle counts as miscounted when more than one in this many one-day rules miss their week.</summary>
+    private const int MissesForMiscount = 10;
+
     /// <param name="from">The first day of the output; null keeps the past too.</param>
     public static ParsedSchedule Parse(Snapshot snapshot, DateOnly? from = null)
     {
@@ -58,6 +61,14 @@ public static class Parser
             findings.Problem("No groups.");
         else if (rulesInAll == 0)
             findings.Problem("No group has any classes.");
+
+        // A one-day rule outside the weeks it names is a slip on the site; many of them mean the cycle is miscounted.
+        if (findings.OneDayRules > 0 && findings.OneDayMisses * MissesForMiscount > findings.OneDayRules)
+        {
+            findings.Problem(
+                $"{findings.OneDayMisses} of {findings.OneDayRules} one-day rules fall in a week their week type excludes: " +
+                "the week cycle is likely miscounted.");
+        }
 
         return new ParsedSchedule(week, groups, days, findings.Problems, findings.Warnings);
     }
@@ -119,9 +130,19 @@ public static class Parser
                 continue;
             }
 
-            if (Invalid(rule) is { } reason)
+            // Values the parser does not know mean the API has changed: the parser needs an update.
+            if (Unknown(rule) is { } unknown)
             {
-                findings.Problem($"{group.Name}: rule {rule.Id} ({Describe(rule)}): {reason}.");
+                findings.Problem($"{group.Name}: rule {rule.Id} ({Describe(rule)}): {unknown}.");
+                continue;
+            }
+
+            // A slip in one rule is the site's to fix; the rest of the schedule is still right.
+            if (rule.EndDate < rule.StartDate)
+            {
+                findings.Warning(
+                    $"{group.Name}: rule {rule.Id} ({Describe(rule)}) ends on {rule.EndDate:yyyy-MM-dd}, " +
+                    $"before it starts on {rule.StartDate:yyyy-MM-dd}, and is left out.");
                 continue;
             }
 
@@ -131,11 +152,11 @@ public static class Parser
         return rules;
     }
 
-    private static string? Invalid(ApiLesson rule) =>
+    /// <summary>What in the rule the parser does not know, or null.</summary>
+    private static string? Unknown(ApiLesson rule) =>
         rule.LessonDay is < 0 or > 6 ? $"unknown day {rule.LessonDay}"
         : WeekCycle.Matches(rule.WeekType, 1) is null ? $"unknown week type «{rule.WeekType}»"
         : Bells.Of(rule.LessonNumber, rule.TimeOffset) is null ? $"unknown class number {rule.LessonNumber}"
-        : rule.EndDate < rule.StartDate ? "ends before it starts"
         : null;
 
     private static Group ToGroup(GroupList list, ApiGroup api)
@@ -178,12 +199,16 @@ public static class Parser
         foreach (var rule in rules)
         {
             var dates = DatesOf(rule, week).ToList();
+
+            // Part-time rules last one day and name their week too: they check how the cycle is counted.
+            if (rule.StartDate == rule.EndDate && WeekCycle.DayIndex(rule.StartDate) == rule.LessonDay)
+                findings.OneDay(missed: dates.Count == 0);
+
             if (dates.Count == 0)
             {
-                // Part-time rules last one day and name their week: a rule that misses it means the cycle is miscounted.
-                findings.Problem(
-                    $"{group}: rule {rule.Id} ({Describe(rule)}) falls on no date from {rule.StartDate:yyyy-MM-dd} " +
-                    $"to {rule.EndDate:yyyy-MM-dd}; is the week cycle counted right?");
+                findings.Warning(
+                    $"{group}: rule {rule.Id} ({Describe(rule)}) falls on no date " +
+                    $"from {rule.StartDate:yyyy-MM-dd} to {rule.EndDate:yyyy-MM-dd} and is left out.");
             }
 
             occurrences.AddRange(dates.Select(date => (rule, date)));
@@ -292,6 +317,19 @@ public static class Parser
 
         public IReadOnlyList<string> Problems => _problems.ToList();
         public IReadOnlyList<string> Warnings => _warnings.ToList();
+
+        /// <summary>One-day rules on their day of the week, which check the week cycle.</summary>
+        public int OneDayRules { get; private set; }
+
+        /// <summary>Those of <see cref="OneDayRules"/> that fall in a week their week type excludes.</summary>
+        public int OneDayMisses { get; private set; }
+
+        public void OneDay(bool missed)
+        {
+            OneDayRules++;
+            if (missed)
+                OneDayMisses++;
+        }
 
         public void Problem(string text)
         {

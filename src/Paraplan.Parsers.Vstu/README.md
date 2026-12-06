@@ -37,7 +37,8 @@ Weeks run in a cycle of four, and `weekType` names which of them:
 | `Первая`, `Вторая`, `Третья`, `Четвертая` | that one |
 
 The API gives only the current week's number, so `WeekCycle` counts every other week from it. Part-time rules
-name their week as well, so they check the count: a rule that falls on no date is an error. On real data, every one of them matches.
+name their week as well, so they check the count: if more than one in ten of them falls in a week its type excludes,
+the cycle is miscounted and the run fails. On real data, every one of them matches.
 
 ## Stages
 
@@ -63,9 +64,13 @@ up to three times with growing delays.
    - each group gets every day from its first rule to its last: a day without classes is in the output, empty.
    - **the past** is dropped by default: the output starts yesterday (`--include-past` keeps everything).
 
-Problems fail the run: unreadable responses, unknown week types, class numbers or types, rules that fall on no date.
-Warnings do not, but are printed and written to the JSON: two classes at the same time for the same students,
-a rule that differs between the schedule and the session, a group without classes.
+**Problems** fail the run. They mean the parser needs a look: a request failed, a response is not the JSON expected,
+the API has a value the parser does not know (a week type, a class number, a class type), or the week cycle is miscounted.
+
+**Warnings** do not fail the run: they are slips in single rules, the site's to fix, while the rest of the schedule
+is still right. They are printed and written to the JSON: a rule that ends before it starts or falls on no date
+(left out), two classes at the same time for the same students, a rule that differs between the schedule and
+the session, a group without classes.
 
 ## Running
 
