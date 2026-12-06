@@ -54,13 +54,12 @@ Review every changed snapshot before committing: an unexpected change in a fixtu
   A failed job means the source is unreachable, its layout has changed, or the parsed data is implausible.
   While a parser fails, one issue labeled `source-check:<slug>` stays open: the first failure opens it with the errors,
   later failures add comments, and the first successful run closes it. To try it, run the workflow by hand
-  with **Simulate failure** checked. `raw/<slug>/` is kept between runs in the Actions cache, so unchanged files are
+  with **Fail on purpose, to try the issue reporting** checked. `raw/<slug>/` is kept between runs in the Actions cache, so unchanged files are
   not downloaded again and a file that fails to download is read from the archive.
 - **Dependabot** (`.github/dependabot.yml`) — once a week, one pull request for the actions and one for the NuGet packages.
 
-The SDK version comes from `global.json` (.NET 10, any feature band). Package versions are pinned in
-`packages.lock.json`: after changing a `PackageReference`, run `dotnet restore` and commit the updated lock files;
-CI restores in locked mode and fails if they are out of date.
+The SDK version comes from `global.json` (.NET 10, any feature band). Package versions are exact in every
+`PackageReference`, with no ranges or wildcards, so a restore resolves the same packages everywhere.
 
 ## Adding a parser
 
