@@ -25,6 +25,12 @@ namespace Paraplan.Parsers.Vsu.Merging;
 /// so it is renamed: «Юриспруденция_ВЭД (ИнГр)». It is a different audience, not a version of the same schedule.
 /// </para>
 /// <para>
+/// <b>Groups named like their subgroups.</b> Some files call a group the way its subgroups begin: a practice credit
+/// schedule lists «25РФ1д_2», where the class schedule has «25РФ1д» with subgroups «25РФ1д_2_1» and «25РФ1д_2_2».
+/// Such a name is the group's name with a suffix that every subgroup of the group starts with, for the same course
+/// and specialty, in a file that does not list the group itself. It is the same group, so it gets the group's name.
+/// </para>
+/// <para>
 /// <b>Sessions.</b> A session schedule lists only some days, so entries from all files are combined, without duplicates.
 /// Class schedules list exams and credit tests too («Экз», «Зач», «Конс»), and the two disagree when the session is
 /// rescheduled, so between them the newer file wins:
@@ -51,6 +57,7 @@ public static partial class Merger
             decisions.Add(new ArchivedVersion(Ref(file), file.FetchError!, file.Published));
 
         files = SeparateForeignStudents(files, decisions);
+        files = RestoreSubgroupNamedGroups(files, decisions);
         var sources = files.DistinctBy(f => f.File.Url).ToDictionary(f => f.File.Url);
 
         var days = MergeDays(files, decisions).ToDictionary(d => (d.Group, d.Date));
@@ -92,27 +99,63 @@ public static partial class Merger
             foreach (var name in shared.Order(StringComparer.Ordinal))
                 decisions.Add(new ForeignStudents(name, ForeignName(name), Ref(file)));
 
-            string Rename(string name) => shared.Contains(name) ? ForeignName(name) : name;
-
-            return file with
-            {
-                Timetable = file.Timetable is { } timetable
-                    ? timetable with
-                    {
-                        Groups = timetable.Groups.Select(g => g with { Name = Rename(g.Name) }).ToList(),
-                        Lessons = timetable.Lessons.Select(l => l with { Group = Rename(l.Group) }).ToList(),
-                    }
-                    : null,
-                Assessments = file.Assessments is { } schedule
-                    ? schedule with
-                    {
-                        Groups = schedule.Groups.Select(g => g with { Name = Rename(g.Name) }).ToList(),
-                        Assessments = schedule.Assessments.Select(a => a with { Group = Rename(a.Group) }).ToList(),
-                    }
-                    : null,
-            };
+            return Rename(file, name => shared.Contains(name) ? ForeignName(name) : name);
         }).ToList();
     }
+
+    /// <summary>Gives a group its own name back where a file calls it like its subgroups, see the remarks.</summary>
+    private static List<ParsedFile> RestoreSubgroupNamedGroups(IReadOnlyList<ParsedFile> files, List<Decision> decisions)
+    {
+        var groups = files.SelectMany(GroupsOf).Where(g => g.Subgroups.Count > 0).DistinctBy(g => g.Name).ToList();
+
+        return files.Select(file =>
+        {
+            // A group listed next to the group it would join is a group of its own.
+            var own = GroupNames(file).ToHashSet();
+            var renamed = GroupsOf(file)
+                .Select(alias => (alias.Name, Group: groups.FirstOrDefault(g => !own.Contains(g.Name) && NamedLikeSubgroups(alias, g))))
+                .Where(p => p.Group is not null)
+                .DistinctBy(p => p.Name)
+                .ToDictionary(p => p.Name, p => p.Group!.Name);
+            if (renamed.Count == 0)
+                return file;
+
+            foreach (var (alias, group) in renamed.OrderBy(r => r.Key, StringComparer.Ordinal))
+                decisions.Add(new SubgroupNamedGroup(alias, group, Ref(file)));
+
+            return Rename(file, name => renamed.GetValueOrDefault(name, name));
+        }).ToList();
+    }
+
+    /// <summary>
+    /// «25РФ1д_2» for «25РФ1д» with subgroups «25РФ1д_2_1», «25РФ1д_2_2»: the group's name, a suffix,
+    /// and every subgroup of the group named after it, for the same course and specialty.
+    /// </summary>
+    private static bool NamedLikeSubgroups(Group alias, Group group) =>
+        alias.Name.StartsWith(group.Name + "_", StringComparison.Ordinal) &&
+        alias.Course == group.Course &&
+        alias.Specialty == group.Specialty &&
+        group.Subgroups.All(s => s == alias.Name || s.StartsWith(alias.Name + "_", StringComparison.Ordinal));
+
+    /// <summary>The file with groups renamed everywhere they appear.</summary>
+    private static ParsedFile Rename(ParsedFile file, Func<string, string> rename) =>
+        file with
+        {
+            Timetable = file.Timetable is { } timetable
+                ? timetable with
+                {
+                    Groups = timetable.Groups.Select(g => g with { Name = rename(g.Name) }).ToList(),
+                    Lessons = timetable.Lessons.Select(l => l with { Group = rename(l.Group) }).ToList(),
+                }
+                : null,
+            Assessments = file.Assessments is { } schedule
+                ? schedule with
+                {
+                    Groups = schedule.Groups.Select(g => g with { Name = rename(g.Name) }).ToList(),
+                    Assessments = schedule.Assessments.Select(a => a with { Group = rename(a.Group) }).ToList(),
+                }
+                : null,
+        };
 
     /// <summary>Told by the link text or the file name: «Расписание 1 курс ИнГр», «1 курс_ДФПО_Ин. гражд.xlsx».</summary>
     private static bool ForForeignStudents(ScheduleFile file) =>
@@ -121,8 +164,9 @@ public static partial class Merger
 
     private static string ForeignName(string group) => $"{group} (ИнГр)";
 
-    private static IEnumerable<string> GroupNames(ParsedFile file) =>
-        (file.Timetable?.Groups ?? file.Assessments?.Groups ?? []).Select(g => g.Name);
+    private static IReadOnlyList<Group> GroupsOf(ParsedFile file) => file.Timetable?.Groups ?? file.Assessments?.Groups ?? [];
+
+    private static IEnumerable<string> GroupNames(ParsedFile file) => GroupsOf(file).Select(g => g.Name);
 
     [GeneratedRegex(@"ИнГр|ин\.\s*гражд|иностран", RegexOptions.IgnoreCase)]
     private static partial Regex ForeignMarker();
@@ -336,7 +380,7 @@ public static partial class Merger
         files
             .OrderBy(f => f.Timetable is null)
             .ThenByDescending(f => f.Published)
-            .SelectMany(f => f.Timetable?.Groups ?? f.Assessments?.Groups ?? [])
+            .SelectMany(GroupsOf)
             .DistinctBy(g => g.Name)
             .OrderBy(g => g.Name, StringComparer.Ordinal)
             .ToList();

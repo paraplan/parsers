@@ -53,6 +53,9 @@ up to three times with growing delays, so a single hiccup of the site does not f
    - **foreign students** of a group may have a file of their own («ИнГр», «Ин. гражд.»): the group's classes with
      Russian as a foreign language in place of some. Such a group becomes a group of its own, «Юриспруденция_ВЭД (ИнГр)»,
      instead of competing with the group's schedule;
+   - **groups named like their subgroups:** a file may call a group the way its subgroups begin — «25РФ1д_2» in a
+     practice credit schedule, where the class schedule has «25РФ1д» with subgroups «25РФ1д_2_1», «25РФ1д_2_2».
+     Such a name, of the same course and specialty, in a file that does not list the group itself, gets the group's name;
    - **sessions:** entries from all files are combined without duplicates. Class schedules list exams and credit tests
      too, and when the session is rescheduled the two disagree, so the **newer file** wins: a newer session schedule
      drops the class schedule's exams, credit tests and consultations of the same subject on other days. An entry at

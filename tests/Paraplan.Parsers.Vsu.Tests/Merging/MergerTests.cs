@@ -147,6 +147,49 @@ public class MergerTests
     }
 
     [Fact]
+    public void Group_named_like_its_subgroups_gets_the_group_name()
+    {
+        // A real practice credit schedule calls the group «25РФ1д_2»; the class schedule has «25РФ1д»,
+        // with subgroups «25РФ1д_2_1» and «25РФ1д_2_2».
+        var practice = Assessments("fakultet-gumanitarnogo-znaniya-i-kommunikacij-practice-2rf", Monday);
+        var classes = Synthetic("week.xlsx", Monday, Philology, Lesson("Педагогика") with { Group = "25РФ1д", Subgroups = Philology.Subgroups });
+
+        var merged = Merger.Merge([classes, practice]);
+
+        Assert.DoesNotContain(merged.Groups, g => g.Name == "25РФ1д_2");
+        Assert.Contains(merged.Groups, g => g.Name == "25РФ1д" && g.Subgroups.SequenceEqual(Philology.Subgroups));
+        Assert.Contains(merged.Groups, g => g.Name == "25РФ2д"); // Foreign students of the same specialty: a group of its own.
+        Assert.Contains(merged.Sessions, s => s.Assessment is { Group: "25РФ1д", Subgroups: [] } && s.Assessment.Date == new DateOnly(2026, 11, 24));
+        Assert.Contains(merged.Decisions, d => d is SubgroupNamedGroup { Name: "25РФ1д_2", Group: "25РФ1д" });
+    }
+
+    [Theory]
+    [InlineData("25РФ1д_2", 2, "Белорусская филология")] // Another specialty.
+    [InlineData("25РФ1д_2", 3, "Русская филология")] // Another course.
+    [InlineData("25РФ1д_3", 2, "Русская филология")] // Not how the subgroups begin.
+    public void Group_unlike_the_subgroups_keeps_its_name(string name, int course, string specialty)
+    {
+        var other = Philology with { Name = name, Course = course, Specialty = specialty, Subgroups = [] };
+        var classes = Synthetic("week.xlsx", Monday, Philology, Lesson("Педагогика") with { Group = "25РФ1д", Subgroups = Philology.Subgroups });
+        var credits = Synthetic("credits.xlsx", Monday, other, Lesson("Педагогика") with { Group = name, Subgroups = [] });
+
+        var merged = Merger.Merge([classes, credits]);
+
+        Assert.Contains(merged.Groups, g => g.Name == name);
+        Assert.DoesNotContain(merged.Decisions, d => d is SubgroupNamedGroup);
+    }
+
+    [Fact]
+    public void Group_listed_next_to_the_group_keeps_its_name()
+    {
+        var other = Philology with { Name = "25РФ1д_2", Subgroups = [] };
+        var classes = Synthetic("week.xlsx", Monday, Philology, Lesson("Педагогика") with { Group = "25РФ1д", Subgroups = Philology.Subgroups });
+        var both = Synthetic("both.xlsx", Monday, [Philology, other], Lesson("Педагогика") with { Group = "25РФ1д_2", Subgroups = [] });
+
+        Assert.Contains(Merger.Merge([classes, both]).Groups, g => g.Name == "25РФ1д_2");
+    }
+
+    [Fact]
     public void Older_session_schedule_moves_nothing()
     {
         var classes = Synthetic("week.xlsx", Monday.AddDays(2), Lesson("Криминология", LessonType.Exam));
@@ -227,6 +270,7 @@ public class MergerTests
 
     private static readonly DateOnly Day = new(2026, 11, 30);
     private static readonly Group TestGroup = new("26ДО1д", StudyForm.FullTime, 1, "Дошкольное образование", ["26ДО1д_1", "26ДО1д_2"]);
+    private static readonly Group Philology = new("25РФ1д", StudyForm.FullTime, 2, "Русская филология", ["25РФ1д_2_1", "25РФ1д_2_2"]);
     private static readonly Faculty Pedagogy = new("pedagogicheskij-fakultet", "Педагогический факультет");
 
     private static ParsedFile Timetable(string fixture, DateTimeOffset published, string? title = null) =>
@@ -234,8 +278,14 @@ public class MergerTests
             TimetableSheet.Parse(Sheet.Load(Fixture.Timetable(fixture))), null, [], null);
 
     private static ParsedFile Synthetic(string name, DateTimeOffset published, params Lesson[] lessons) =>
+        Synthetic(name, published, [TestGroup], lessons);
+
+    private static ParsedFile Synthetic(string name, DateTimeOffset published, Group group, params Lesson[] lessons) =>
+        Synthetic(name, published, [group], lessons);
+
+    private static ParsedFile Synthetic(string name, DateTimeOffset published, IReadOnlyList<Group> groups, params Lesson[] lessons) =>
         new(File(name, ScheduleKind.Classes), name, published,
-            new Timetable("Педагогический", StudyForm.FullTime, Day, Day.AddDays(5), [TestGroup], lessons), null, [], null);
+            new Timetable("Педагогический", StudyForm.FullTime, Day, Day.AddDays(5), groups, lessons), null, [], null);
 
     private static DateTimeOffset Minsk(int year, int month, int day, int hour, int minute) =>
         new(year, month, day, hour, minute, 0, TimeSpan.FromHours(3));
