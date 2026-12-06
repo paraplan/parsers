@@ -45,8 +45,6 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-          cache: true
-          cache-dependency-path: "**/packages.lock.json"
 
       # raw/<slug>/ is the manifest and the archive of downloaded files. Kept between runs, it lets the parser
       # skip unchanged files (304), tell new files from changed ones, and fall back to the archive
