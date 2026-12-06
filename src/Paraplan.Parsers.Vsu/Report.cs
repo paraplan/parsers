@@ -9,7 +9,7 @@ using Paraplan.Parsers.Vsu.Parsing;
 namespace Paraplan.Parsers.Vsu;
 
 /// <summary>One schedule file and what became of it: parsed data, or the reason it could not be parsed.</summary>
-/// <param name="Sha256">Content hash: the file is <c>raw/objects/{first two chars}/{hash}.xlsx</c>.</param>
+/// <param name="Sha256">Content hash: the file is <c>raw/vsu/objects/{first two chars}/{hash}.xlsx</c>.</param>
 /// <param name="Published">When this version of the file appeared on the site; the newer one wins a tie.</param>
 /// <param name="Problems">Plausibility problems; empty when the data looks right.</param>
 /// <param name="Error">Why the file could not be parsed; null when it was.</param>

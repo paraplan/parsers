@@ -7,7 +7,8 @@ using Spectre.Console;
 var data = new Option<DirectoryInfo>("--data", "-d")
 {
     Description = "Directory with downloaded files and the manifest.",
-    DefaultValueFactory = _ => new DirectoryInfo(Path.Combine(RepositoryRoot(), "raw")),
+    // Every parser in the repository keeps its downloads in a folder of its own under raw/.
+    DefaultValueFactory = _ => new DirectoryInfo(Path.Combine(RepositoryRoot(), "raw", "vsu")),
 };
 
 var offline = new Option<bool>("--offline")
@@ -56,7 +57,7 @@ root.SetAction((result, cancellationToken) =>
 
 return await root.Parse(args).InvokeAsync();
 
-// The directory with the .slnx file, so Rider and `dotnet run` share one raw/ no matter where they start.
+// The directory with the .slnx file, so Rider and `dotnet run` share one raw/vsu/ no matter where they start.
 static string RepositoryRoot()
 {
     for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)

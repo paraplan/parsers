@@ -1,107 +1,40 @@
-# parser-vsu
+# Paraplan parsers
 
-Schedule parser for [Vitebsk State University named after P. M. Masherov](https://www.vsu.by) (VSU) — part of Paraplan.
+Schedule parsers for Paraplan, written in C#. Each parser downloads the schedules of one institution,
+parses them and merges them into one schedule per group, ready for the backend.
 
-## Source
+| Parser | Institution | Source | Project |
+|---|---|---|---|
+| VSU | [Vitebsk State University named after P. M. Masherov](https://www.vsu.by) (ВГУ) | Excel files on faculty pages | [`src/Paraplan.Parsers.Vsu`](src/Paraplan.Parsers.Vsu/README.md) |
 
-Schedules are published as Excel files on faculty pages:
-`https://www.vsu.by/universitet/fakultety/<slug>/raspisanie.html`.
-The list of faculties is not hard-coded: it is read from
-[`/studentam/raspisanie-zanyatij.html`](https://www.vsu.by/studentam/raspisanie-zanyatij.html),
-which links to every faculty schedule page. Master's programmes are not on that list: their schedules live on
-[a page of their own](https://www.vsu.by/magistrantam-i-aspirantam/magistrantam/raspisanie.html), laid out the same way.
+Parsers are named after the English abbreviation of the institution: VSU (ВГУ), VSTU (ВГТУ), VSCE (ВГКЭ).
+The same short name in lowercase is the parser's slug: `vsu` for folders, labels and artifacts.
 
-## Stages
+## Layout
 
-All requests go through `Http`, which retries transient failures (HTTP 5xx, 408, 429, network errors, timeouts)
-up to three times with growing delays, so a single hiccup of the site does not fail a run.
-
-
-1. **Discovery** — `Crawler` reads the faculty list, crawls faculty pages and the master's page, and collects links to `.xlsx`/`.xls` files,
-   guessing the document kind by link text. The guess only skips calendars: the parser is chosen by the file
-   itself. The form of study is *not* taken from the page either: faculties put
-   part-time files into the full-time column and back.
-2. **Fetch** — downloads the files into `raw/`, skipping unchanged ones:
-   - requests carry `If-None-Match`, so an unchanged file costs a bodiless `304`;
-   - files are stored once under their SHA-256 (`raw/objects/ab/ab12….xlsx`);
-   - `raw/manifest.json` keeps each URL's ETag, its `Last-Modified` date (which of two files is newer) and the history
-     of its content hashes.
-3. **Parse** — one parser per layout, which `Layouts` tells by the file's content (a «Дата» header or a title with
-   a week), since link texts mislead: «Расписание сессии» may be a week of classes. Every faculty exports both
-   layouts from the same system:
-   - `TimetableSheet` — weekly class schedules: groups and lessons with time, type, teacher and room,
-     including part-time and the English-language schedules of the Faculty for Foreign Citizens. The type is
-     found by `LessonTypes` in any spelling («Лек», «лек», «lecture») and given as a language-neutral `LessonType`;
-     other parentheses stay in the subject, «Иностранный язык (англ. яз.)». A class may be
-     for a part of the group only, «Иностранный язык (ПЗ, нем)», or several parts may share one cell with «/»
-     between them, «Иностранный язык (ПЗ, англ1 / фр)»: `ClassCell` splits such a cell into a class per part,
-     each with its own teacher and room, and names the part as the lesson's `Audience` («нем», «подгр. 3»);
-   - `AssessmentSheet` — credit, exam and coursework defense schedules: one cell per entry with
-     subject, teachers, room, start time and an optional note; consultations before exams are marked.
-
-   Each file names its faculty and form of study in the header, and each group has its own form of study,
-   taken from its name (`26ДО1д` — full-time, `23ПИнж1з`, `26Пр1зс` — part-time), since headers are sometimes wrong.
-   All text goes through `Text`: escaping left over in the source is removed, quotes become «», Latin look-alikes
-   inside Cyrillic words are fixed, and people are written as «Фамилия И. О.».
-
-4. **Merge** — files overlap, so the parser merges them before handing anything over (`Merger`):
-   - **classes:** a day of a group is never assembled from two files. Of the files covering it, the one with the
-     **narrower period** wins (a weekly change beats a monthly schedule), then the **newer version**. Identical files,
-     like one export uploaded under several names, simply merge; two different files that cannot be told apart are
-     flagged as `AMBIGUOUS`;
-   - **foreign students** of a group may have a file of their own («ИнГр», «Ин. гражд.»): the group's classes with
-     Russian as a foreign language in place of some. Such a group becomes a group of its own, «Юриспруденция_ВЭД (ИнГр)»,
-     instead of competing with the group's schedule;
-   - **sessions:** entries from all files are combined without duplicates. Class schedules list exams and credit tests
-     too, and when the session is rescheduled the two disagree, so the **newer file** wins: a newer session schedule
-     drops the class schedule's exams, credit tests and consultations of the same subject on other days. An entry at
-     the same time as a class of the same group is the same event if the subject matches; otherwise the newer file stays;
-   - **the past** is dropped by default: the output starts yesterday, a day of margin so that today is never cut off,
-     whatever the time zone (`--include-past` keeps everything).
-
-   Every choice is printed and written to the JSON as `decisions`: each says which `decision` it is
-   (`dayChoice`, `rescheduled`, `clash`, …), carries its own fields and the same `text` as in the log.
-   Choices the rules cannot make are flagged with `isAmbiguous` and printed in yellow.
+```
+src/Paraplan.Parsers.<Name>/        one project per parser, with a README on its source and rules
+tests/Paraplan.Parsers.<Name>.Tests/
+raw/<slug>/                         downloaded files and the manifest of each parser; not committed
+```
 
 ## Running
 
 ```bash
-dotnet test                                    # tests against saved pages and files, no network
+dotnet test                                    # every parser's tests, against saved pages and files, no network
 dotnet run --project src/Paraplan.Parsers.Vsu  # crawl the site, fetch new files and parse everything
-```
-
-At a terminal the run shows progress bars, a table of files per page and the merge decisions grouped by what needs
-a look first (`TerminalView`, built on [Spectre.Console](https://spectreconsole.net)). In CI and pipes it writes
-plain lines instead (`PlainView`), with errors as `ERROR …` on stderr and, in GitHub Actions, as annotations.
-`Pipeline` itself never writes to the console: it tells an `IView` what happened.
-
-Options (`dotnet run --project src/Paraplan.Parsers.Vsu -- --help`):
-
-| Option | Description |
-|---|---|
-| `-d`, `--data <dir>` | Directory with downloaded files and the manifest. Default: `raw/` in the repository root. |
-| `--offline` | Parse the files downloaded by the last run, without going online. Handy when working on a parser. |
-| `--include-past` | Keep the past. By default the output starts yesterday, so today is never cut off. |
-| `-o`, `--output <file>` | Write the merged schedule (and where it came from) to a JSON file. |
-| `--plain` | Plain lines instead of progress bars and tables. The default when the output is not a terminal (CI, pipes). |
-
-```bash
 dotnet run --project src/Paraplan.Parsers.Vsu -- --offline --output parsed.json
 ```
 
-Exit code `1` means at least one page failed to download or parse, the parsed data is implausible, or nothing was found.
+Each parser keeps its downloads in `raw/<slug>/` in the repository root, so a run fetches only what has changed.
+Options and the exit code are described in each parser's README.
 
 ## Testing
 
-Tests run against **fixtures**: frozen copies of real pages and files from the site in
-`tests/Paraplan.Parsers.Vsu.Tests/Fixtures/`. They never touch the network.
-
-- **Rule tests** check specific cases: a lesson for the whole group, a day spanning two rows, a legacy `.xls`, …
-- **Snapshot tests** ([Verify](https://github.com/VerifyTests/Verify)) compare the *whole* parse result of every
-  fixture with an approved snapshot in `tests/Paraplan.Parsers.Vsu.Tests/Snapshots/`. Fixtures never change,
-  so a snapshot changes only when the parser does — and the change is visible as a diff in the pull request.
-  `MergeSnapshotTests` does the same for the merge: real files that overlap in every way the site has, written
-  as one line per decision, day and lesson.
+Tests run against **fixtures**: frozen copies of real pages and files. They never touch the network.
+**Snapshot tests** ([Verify](https://github.com/VerifyTests/Verify)) compare the *whole* parse result of every fixture
+with an approved snapshot. Fixtures never change, so a snapshot changes only when the parser does — and the change
+is visible as a diff in the pull request.
 
 When a snapshot test fails, Verify writes a `*.received.txt` next to the `*.verified.txt` (and opens a diff tool
 locally). If the new result is right, accept it by renaming `.received.txt` to `.verified.txt`:
@@ -112,25 +45,27 @@ find tests -name "*.received.txt" -exec sh -c 'mv "$1" "${1%.received.txt}.verif
 
 Review every changed snapshot before committing: an unexpected change in a fixture you did not touch is a regression.
 
-**Adding a fixture:** copy the file from `raw/objects/…` into `Fixtures/`, add it to `SnapshotTests`, run the tests,
-review the received snapshot and accept it.
-
-Live data has no expected result, so instead of snapshots the program runs **plausibility checks**
-(`Plausibility`: lessons inside the week, start before end, non-empty schedules, …). Implausible data fails the run.
-
 ## CI
 
-- **CI** (`.github/workflows/ci.yml`) — builds and runs tests on every push to `master`/`dev` and on pull requests;
-  on failure, uploads the received snapshots as an artifact.
-- **Source check** (`.github/workflows/source-check.yml`) — crawls the live site daily and on demand,
-  uploading the parsed data as the `parsed` artifact;
-  a failed run means the site is unreachable, its layout has changed, or the parsed data is implausible.
-  While it fails, one issue labeled `source-check` stays open: the first failure opens it with the errors,
+- **CI** (`.github/workflows/ci.yml`) — builds and runs the tests of every parser on every push to `master`/`dev`
+  and on pull requests; on failure, uploads the received snapshots as an artifact.
+- **Source check** (`.github/workflows/source-check.yml`) — runs every parser against its live source daily and on demand,
+  each in a job of its own, and uploads the parsed data as the `parsed-<slug>` artifact.
+  A failed job means the source is unreachable, its layout has changed, or the parsed data is implausible.
+  While a parser fails, one issue labeled `source-check:<slug>` stays open: the first failure opens it with the errors,
   later failures add comments, and the first successful run closes it. To try it, run the workflow by hand
-  with **Simulate failure** checked. `raw/` is kept between runs in the Actions cache, so unchanged files are
+  with **Simulate failure** checked. `raw/<slug>/` is kept between runs in the Actions cache, so unchanged files are
   not downloaded again and a file that fails to download is read from the archive.
 - **Dependabot** (`.github/dependabot.yml`) — once a week, one pull request for the actions and one for the NuGet packages.
 
 The SDK version comes from `global.json` (.NET 10, any feature band). Package versions are pinned in
 `packages.lock.json`: after changing a `PackageReference`, run `dotnet restore` and commit the updated lock files;
 CI restores in locked mode and fails if they are out of date.
+
+## Adding a parser
+
+1. Create `src/Paraplan.Parsers.<Name>` and `tests/Paraplan.Parsers.<Name>.Tests`, and add both to `Paraplan.Parsers.slnx`.
+2. Keep downloads in `raw/<slug>/` and write a README on the source and its rules.
+3. Add the parser to the `parser` matrix in `.github/workflows/source-check.yml` and to the table above.
+
+Code that a second parser needs as well moves to a shared project then, not in advance.
