@@ -1,6 +1,8 @@
 using System.CommandLine;
 using System.Text;
+using Paraplan.Parsers.Terminal;
 using Paraplan.Parsers.Vstu;
+using Paraplan.Parsers.Vstu.Views;
 
 var data = new Option<DirectoryInfo>("--data", "-d")
 {
@@ -30,6 +32,11 @@ var delay = new Option<int>("--delay")
     DefaultValueFactory = _ => 200,
 };
 
+var plain = new Option<bool>("--plain")
+{
+    Description = "Plain text: no colors, no progress redrawn. The default when the output is not a terminal or NO_COLOR is set.",
+};
+
 var root = new RootCommand("Fetches and parses the schedules of Vitebsk State Technological University (schedule.vstu.by).")
 {
     data,
@@ -37,21 +44,34 @@ var root = new RootCommand("Fetches and parses the schedules of Vitebsk State Te
     includePast,
     output,
     delay,
+    plain,
 };
 
-root.SetAction((result, cancellationToken) =>
+root.SetAction(async (result, cancellationToken) =>
 {
-    // Cyrillic needs UTF-8; some terminals (e.g. on Windows) default to another encoding.
+    // Box drawing and Cyrillic need UTF-8; some terminals (e.g. on Windows) default to another encoding.
+    // Set before the view is created: it decides by the encoding whether the console can show Unicode.
     Console.OutputEncoding = Encoding.UTF8;
 
+    var run = RunView.Create(VstuBrand.Brand, OutputModes.Detect(result.GetValue(plain)));
     var pipeline = new Pipeline(
-        new Log(),
+        new VstuView(run),
         result.GetValue(data)!,
         result.GetValue(offline),
         result.GetValue(includePast),
         result.GetValue(output),
         TimeSpan.FromMilliseconds(Math.Max(0, result.GetValue(delay))));
-    return pipeline.RunAsync(cancellationToken);
+
+    try
+    {
+        return await pipeline.RunAsync(cancellationToken);
+    }
+    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+    {
+        // Ctrl+C: the pipeline has already saved the manifest, so what was fetched is kept.
+        run.Interrupted("fetched responses and the manifest are kept");
+        return 130;
+    }
 });
 
 return await root.Parse(args).InvokeAsync();

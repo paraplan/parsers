@@ -40,8 +40,9 @@ public static class Theme
     /// <summary>«4.8», «12»: one decimal while it matters.</summary>
     public static string Rate(double perSecond) => perSecond >= 10 ? $"{perSecond:0}" : $"{perSecond:0.0}";
 
-    /// <summary>«1 error», «3 errors»: for nouns that take an «s».</summary>
-    public static string Count(int count, string noun) => count == 1 ? $"1 {noun}" : $"{count} {noun}s";
+    /// <summary>«1 error», «3 errors»; «1 class», «3 classes» with <paramref name="plural"/>.</summary>
+    public static string Count(int count, string noun, string? plural = null) =>
+        count == 1 ? $"1 {noun}" : $"{count} {plural ?? noun + "s"}";
 
     /// <summary>Markup for <paramref name="text"/> in <paramref name="color"/>, escaped.</summary>
     public static string Paint(string text, Color color) => $"[{color.ToMarkup()}]{Markup.Escape(text)}[/]";
