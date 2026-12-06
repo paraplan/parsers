@@ -2,9 +2,9 @@ using Microsoft.Extensions.Http.Resilience;
 using Polly;
 using Polly.Retry;
 
-namespace Paraplan.Parsers.Vsu;
+namespace Paraplan.Parsers.Common;
 
-/// <summary>The HTTP client for university sites: retries transient failures so a single hiccup does not fail a run.</summary>
+/// <summary>The HTTP client for institution sites: retries transient failures so a single hiccup does not fail a run.</summary>
 /// <remarks>
 /// Retried: HTTP 5xx, 408 and 429 (honoring <c>Retry-After</c>), network errors and attempts that time out.
 /// Not retried: anything the server answers on purpose, such as 404 or 304.
@@ -48,7 +48,7 @@ public static class Http
         };
 
         var client = new HttpClient(handler) { Timeout = TotalTimeout };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd($"ParaplanParser/{Banner.Version} (+https://github.com/paraplan/parsers)");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd($"ParaplanParser/{ParserInfo.Version} (+https://github.com/paraplan/parsers)");
         return client;
     }
 

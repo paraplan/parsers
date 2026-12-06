@@ -6,6 +6,7 @@ parses them and merges them into one schedule per group, ready for the backend.
 | Parser | Institution | Source | Project |
 |---|---|---|---|
 | VSU | [Vitebsk State University named after P. M. Masherov](https://www.vsu.by) (ВГУ) | Excel files on faculty pages | [`src/Paraplan.Parsers.Vsu`](src/Paraplan.Parsers.Vsu/README.md) |
+| VSTU | [Vitebsk State Technological University](https://vstu.by) (ВГТУ) | JSON API of [schedule.vstu.by](https://schedule.vstu.by) | [`src/Paraplan.Parsers.Vstu`](src/Paraplan.Parsers.Vstu/README.md) |
 
 Parsers are named after the English abbreviation of the institution: VSU (ВГУ), VSTU (ВГТУ), VSCE (ВГКЭ).
 The same short name in lowercase is the parser's slug: `vsu` for folders, labels and artifacts.
@@ -13,6 +14,7 @@ The same short name in lowercase is the parser's slug: `vsu` for folders, labels
 ## Layout
 
 ```
+src/Paraplan.Parsers.Common/        code more than one parser needs: HTTP with retries, the archive, text cleanup, shared enums
 src/Paraplan.Parsers.<Name>/        one project per parser, with a README on its source and rules
 tests/Paraplan.Parsers.<Name>.Tests/
 raw/<slug>/                         downloaded files and the manifest of each parser; not committed
@@ -23,6 +25,7 @@ raw/<slug>/                         downloaded files and the manifest of each pa
 ```bash
 dotnet test                                    # every parser's tests, against saved pages and files, no network
 dotnet run --project src/Paraplan.Parsers.Vsu  # crawl the site, fetch new files and parse everything
+dotnet run --project src/Paraplan.Parsers.Vstu # fetch every group from the API and parse it
 dotnet run --project src/Paraplan.Parsers.Vsu -- --offline --output parsed.json
 ```
 
@@ -56,7 +59,7 @@ Review every changed snapshot before committing: an unexpected change in a fixtu
   later failures add comments, and the first successful run closes it. To try it, run the workflow by hand
   with **Fail on purpose, to try the issue reporting** checked. `raw/<slug>/` is kept between runs in the Actions cache, so unchanged files are
   not downloaded again and a file that fails to download is read from the archive.
-- **Dependabot** (`.github/dependabot.yml`) — once a week, one pull request for the actions and one for the NuGet packages.
+- **Dependabot** (`.github/dependabot.yml`) — twice a year (1 February and 1 August, between sessions), one pull request for the actions and one for the NuGet packages, majors included.
 
 The SDK version comes from `global.json` (.NET 10, any feature band). Package versions are exact in every
 `PackageReference`, with no ranges or wildcards, so a restore resolves the same packages everywhere.
@@ -67,4 +70,4 @@ The SDK version comes from `global.json` (.NET 10, any feature band). Package ve
 2. Keep downloads in `raw/<slug>/` and write a README on the source and its rules.
 3. Add the parser to the `parser` matrix in `.github/workflows/source-check.yml` and to the table above.
 
-Code that a second parser needs as well moves to a shared project then, not in advance.
+Code that another parser needs as well moves to `Paraplan.Parsers.Common` then, not in advance.

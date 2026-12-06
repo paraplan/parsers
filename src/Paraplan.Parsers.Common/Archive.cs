@@ -1,10 +1,10 @@
 using System.Security.Cryptography;
 
-namespace Paraplan.Parsers.Vsu.Fetching;
+namespace Paraplan.Parsers.Common;
 
 /// <summary>
 /// Content-addressed file storage: each file is saved once under its SHA-256,
-/// as <c>objects/ab/ab12…ef.xlsx</c>. Saving identical content again is a no-op.
+/// as <c>objects/ab/ab12…ef.xlsx</c> or <c>objects/ab/ab12…ef.json</c>. Saving identical content again is a no-op.
 /// </summary>
 public sealed class Archive(string root)
 {

@@ -1,8 +1,11 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Paraplan.Parsers.Common/Paraplan.Parsers.Common.csproj" />
     <Project Path="src/Paraplan.Parsers.Vsu/Paraplan.Parsers.Vsu.csproj" />
+    <Project Path="src/Paraplan.Parsers.Vstu/Paraplan.Parsers.Vstu.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Paraplan.Parsers.Vsu.Tests/Paraplan.Parsers.Vsu.Tests.csproj" />
+    <Project Path="tests/Paraplan.Parsers.Vstu.Tests/Paraplan.Parsers.Vstu.Tests.csproj" />
   </Folder>
 </Solution>

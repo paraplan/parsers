@@ -17,9 +17,16 @@
   <ItemGroup>
     <PackageReference Include="AngleSharp" Version="1.11.0" />
     <PackageReference Include="ExcelDataReader" Version="3.9.0" />
-    <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="11.0.1" />
     <PackageReference Include="Spectre.Console" Version="0.57.2" />
     <PackageReference Include="System.CommandLine" Version="3.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Paraplan.Parsers.Common\Paraplan.Parsers.Common.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Paraplan.Parsers.Common" />
   </ItemGroup>
 
 </Project>
