@@ -14,11 +14,17 @@ The same short name in lowercase is the parser's slug: `vsu` for folders, labels
 ## Layout
 
 ```
+Directory.Build.props               settings every project shares: target framework, nullable, invariant globalization
 src/Paraplan.Parsers.Common/        code more than one parser needs: HTTP with retries, the archive, text cleanup, shared enums
 src/Paraplan.Parsers.<Name>/        one project per parser, with a README on its source and rules
+tests/Directory.Build.props         settings and packages every test project shares: xUnit, Verify, fixtures
+tests/Shared/                       helpers compiled into every test project, such as the Verify settings
+tests/Paraplan.Parsers.Common.Tests/
 tests/Paraplan.Parsers.<Name>.Tests/
 raw/<slug>/                         downloaded files and the manifest of each parser; not committed
 ```
+
+A project file keeps only what is its own: its packages, references and, for a parser, `OutputType` and `Version`.
 
 ## Running
 
@@ -67,6 +73,7 @@ The SDK version comes from `global.json` (.NET 10, any feature band). Package ve
 ## Adding a parser
 
 1. Create `src/Paraplan.Parsers.<Name>` and `tests/Paraplan.Parsers.<Name>.Tests`, and add both to `Paraplan.Parsers.slnx`.
+   The `Directory.Build.props` files supply the shared settings, so the test project needs only a reference to the parser.
 2. Keep downloads in `raw/<slug>/` and write a README on the source and its rules.
 3. Add the parser to the `parser` matrix in `.github/workflows/source-check.yml` and to the table above.
 

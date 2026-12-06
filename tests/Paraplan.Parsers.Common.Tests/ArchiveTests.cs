@@ -1,7 +1,6 @@
 using System.Text;
-using Paraplan.Parsers.Vsu.Fetching;
 
-namespace Paraplan.Parsers.Vsu.Tests.Fetching;
+namespace Paraplan.Parsers.Common.Tests;
 
 public sealed class ArchiveTests : IDisposable
 {

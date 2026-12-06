@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace Paraplan.Parsers.Vsu.Tests;
+namespace Paraplan.Parsers.Common.Tests;
 
 public class HttpTests
 {

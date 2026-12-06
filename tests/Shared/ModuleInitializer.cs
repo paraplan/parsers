@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
 
-namespace Paraplan.Parsers.Vstu.Tests;
+namespace Paraplan.Parsers.Tests;
 
 internal static class ModuleInitializer
 {

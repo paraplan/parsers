@@ -5,6 +5,7 @@
     <Project Path="src/Paraplan.Parsers.Vstu/Paraplan.Parsers.Vstu.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Paraplan.Parsers.Common.Tests/Paraplan.Parsers.Common.Tests.csproj" />
     <Project Path="tests/Paraplan.Parsers.Vsu.Tests/Paraplan.Parsers.Vsu.Tests.csproj" />
     <Project Path="tests/Paraplan.Parsers.Vstu.Tests/Paraplan.Parsers.Vstu.Tests.csproj" />
   </Folder>

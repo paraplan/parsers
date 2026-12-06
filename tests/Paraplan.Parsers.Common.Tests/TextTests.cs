@@ -1,4 +1,4 @@
-namespace Paraplan.Parsers.Vsu.Tests;
+namespace Paraplan.Parsers.Common.Tests;
 
 /// <remarks>Inputs are real values from VSU files.</remarks>
 public class TextTests
