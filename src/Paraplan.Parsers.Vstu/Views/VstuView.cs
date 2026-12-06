@@ -79,7 +79,12 @@ internal sealed class VstuView(RunView run)
     }
 
     public void Finished(IReadOnlyList<string> errors, ParsedSchedule? parsed, FileInfo? output, TimeSpan elapsed) =>
-        run.Finish(new RunResult(errors, parsed is null ? "Nothing parsed" : Summary(parsed), elapsed, output));
+        run.Finish(new RunResult(
+            errors,
+            parsed is null ? "Nothing parsed" : Summary(parsed),
+            elapsed,
+            output,
+            parsed is null ? null : new RunTotals(parsed.Groups.Count, parsed.Days.Count, parsed.Warnings.Count)));
 
     /// <summary>Requests that failed, then responses that are new or changed: the rest is as it was.</summary>
     private void Details(IReadOnlyList<Fetched> fetched, IReadOnlyList<FetchFailure> failures)

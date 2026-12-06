@@ -20,6 +20,7 @@ public static class Theme
     public const string Arrow = "→";
     public const string Bullet = "•";
     public const string Dot = "·";
+    public const string Total = "Σ";
 
     public static readonly Color Success = Color.Green;
     public static readonly Color Caution = Color.Olive;

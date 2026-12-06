@@ -16,7 +16,19 @@ public enum StageStatus
 /// <param name="Errors">Everything that went wrong, «where: what», in the order it happened. Any of them fails the run.</param>
 /// <param name="Summary">What the run produced: «279 groups · 2388 group days · 620 session entries».</param>
 /// <param name="Output">The file the parsed data was written to, if any.</param>
-public sealed record RunResult(IReadOnlyList<string> Errors, string Summary, TimeSpan Elapsed, FileInfo? Output = null);
+/// <param name="Totals">What the run produced in numbers every parser has; null when it produced nothing.</param>
+public sealed record RunResult(
+    IReadOnlyList<string> Errors, string Summary, TimeSpan Elapsed, FileInfo? Output = null, RunTotals? Totals = null);
+
+/// <summary>What a run produced, in the numbers every parser has, so the runs of several parsers add up.</summary>
+/// <param name="Warnings">Things a person should look at that do not fail the run: odd data, ambiguous choices.</param>
+public sealed record RunTotals(int Groups, int GroupDays, int Warnings)
+{
+    public static RunTotals Zero { get; } = new(0, 0, 0);
+
+    public static RunTotals operator +(RunTotals a, RunTotals b) =>
+        new(a.Groups + b.Groups, a.GroupDays + b.GroupDays, a.Warnings + b.Warnings);
+}
 
 /// <summary>
 /// Shows a run of a parser, the same way for every parser. A parser says what happens: a stage starts, moves on,
@@ -277,6 +289,7 @@ public sealed class RunView
     /// <summary>Ends the run: its errors, a summary of what it produced and where the time went.</summary>
     public void Finish(RunResult result)
     {
+        RunRecording.Record(_brand, result);
         CloseGroup();
         WriteRetries();
         _console.WriteLine();
@@ -551,7 +564,7 @@ public sealed class RunView
     }
 
     /// <summary>Text safe in a Markdown table cell or list item.</summary>
-    private static string Cell(string text) => text.Replace("|", "\\|").Replace("\r", " ").Replace("\n", " ");
+    internal static string Cell(string text) => text.Replace("|", "\\|").Replace("\r", " ").Replace("\n", " ");
 
     /// <summary>iTerm2 shows a notification for OSC 9, so a long run can be left in another window.</summary>
     private void Notify(RunResult result)

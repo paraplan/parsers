@@ -119,7 +119,12 @@ internal sealed class VsuView(RunView run)
     }
 
     public void Finished(IReadOnlyList<string> errors, MergedSchedule merged, FileInfo? output, TimeSpan elapsed) =>
-        run.Finish(new RunResult(errors, Summary(merged), elapsed, output));
+        run.Finish(new RunResult(
+            errors,
+            Summary(merged),
+            elapsed,
+            output,
+            new RunTotals(merged.Groups.Count, merged.Days.Count, merged.Decisions.Count(d => d.IsAmbiguous))));
 
     /// <summary>Single downloads slower than this are pointed out: usually trouble on the site.</summary>
     private static readonly TimeSpan SlowDownload = TimeSpan.FromSeconds(2);
