@@ -29,6 +29,8 @@ jobs:
         include:
           - parser: vsu
             project: Paraplan.Parsers.Vsu
+          - parser: vstu
+            project: Paraplan.Parsers.Vstu
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # A run started by hand while the daily one is going waits for it: otherwise both could open an issue.
@@ -58,7 +60,7 @@ jobs:
 
       # `shell: bash` adds pipefail: without it the step takes tee's exit code and never fails.
       # `2>&1` puts errors (written to stderr) into the log file and the summary too.
-      - name: Crawl, fetch and parse
+      - name: Fetch and parse
         shell: bash
         env:
           PROJECT: src/${{ matrix.project }}
