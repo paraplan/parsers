@@ -96,6 +96,9 @@ public sealed class RunView
             ColorSystem = colors ? ColorSystemSupport.Standard : ColorSystemSupport.NoColors,
             Interactive = mode == OutputMode.Live ? InteractionSupport.Yes : InteractionSupport.No,
             Out = new AnsiConsoleOutput(output),
+            // Spectre's CI enrichers would override the abilities above: on GitHub Actions it turns ANSI on
+            // even in a plain log.
+            Enrichment = new ProfileEnrichment { UseDefaultEnrichers = false },
         });
 
         // A log has no width of its own, and a line in it is better whole than wrapped: it is searched, not read
