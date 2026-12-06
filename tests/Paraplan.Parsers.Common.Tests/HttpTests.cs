@@ -24,6 +24,21 @@ public class HttpTests
     }
 
     [Fact]
+    public async Task Leaves_the_query_out_of_retry_messages()
+    {
+        // A query can carry an API key, and retry messages go to logs.
+        var server = new FlakyServer(HttpStatusCode.BadGateway, HttpStatusCode.OK);
+        var retries = new List<string>();
+        using var http = Http.Create(retries.Add, server, TimeSpan.FromMilliseconds(1));
+
+        await http.GetAsync("https://example.com/export.php?date=2026-12-07&apikey=secret", TestContext.Current.CancellationToken);
+
+        var retry = Assert.Single(retries);
+        Assert.StartsWith("https://example.com/export.php: HTTP 502", retry);
+        Assert.DoesNotContain("secret", retry);
+    }
+
+    [Fact]
     public async Task Retries_network_errors()
     {
         var server = new FlakyServer(new HttpRequestException("Connection reset by peer"), HttpStatusCode.OK);

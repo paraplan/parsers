@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" Version="3.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Paraplan.Parsers.Common\Paraplan.Parsers.Common.csproj" />
+    <ProjectReference Include="..\Paraplan.Parsers.Terminal\Paraplan.Parsers.Terminal.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -113,4 +113,22 @@ public sealed partial class RunViewTests : IDisposable
         _errors.Dispose();
         _dir.Dispose();
     }
+
+    // Two words in two lines, the way figlet writes a parser's name: a word, a gap of spaces, another word.
+    private const string TwoWords = """
+        ██╗  ██╗    ██████╗
+        ███████║    ██╔═══╝
+        """;
+
+    [Fact]
+    public void The_logo_is_whole_where_it_fits() =>
+        Assert.Equal("██╗  ██╗    ██████╗" + Environment.NewLine + "███████║    ██╔═══╝", RunView.LogoFor(TwoWords, 19));
+
+    [Fact]
+    public void A_narrow_console_gets_the_first_word_of_the_logo() =>
+        Assert.Equal("██╗  ██╗" + Environment.NewLine + "███████║", RunView.LogoFor(TwoWords, 18));
+
+    [Fact]
+    public void A_console_too_narrow_for_a_word_gets_no_logo() =>
+        Assert.Null(RunView.LogoFor(TwoWords, 7));
 }

@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parser: [vsu, vstu]
+        parser: [vsu, vstu, vsce]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # A run started by hand while the daily one is going waits for it: otherwise both could open an issue.
@@ -61,6 +61,8 @@ jobs:
         env:
           PARSER: ${{ matrix.parser }}
           SIMULATE_FAILURE: ${{ inputs.simulate-failure }}
+          # VSCE's API needs a key: the repository secret, given to this step of the vsce job only.
+          VSCE_API_KEY: ${{ matrix.parser == 'vsce' && secrets.VSCE_API_KEY || '' }}
         run: |
           dotnet run --project src/Paraplan.Parsers.Cli --configuration Release -- "$PARSER" --data "$DATA" --output parsed.json 2>&1 | tee run.log
           if [ "$SIMULATE_FAILURE" = "true" ]; then

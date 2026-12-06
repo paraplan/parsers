@@ -85,9 +85,10 @@ public static class Http
         (exception is OperationCanceledException && !cancellationToken.IsCancellationRequested);
 
     /// <summary>«https://…/raspisanie.html: HTTP 502, retry 1 of 3 in 2.1 s».</summary>
+    /// <remarks>The URL without its query: a query can carry an API key, and the message goes to logs.</remarks>
     private static string Describe(OnRetryArguments<HttpResponseMessage> args)
     {
-        var url = args.Context.GetRequestMessage()?.RequestUri?.ToString() ?? "request";
+        var url = args.Context.GetRequestMessage()?.RequestUri?.GetLeftPart(UriPartial.Path) ?? "request";
         var reason = args.Outcome.Exception?.Message ?? $"HTTP {(int)args.Outcome.Result!.StatusCode}";
         return $"{url}: {reason}, retry {args.AttemptNumber + 1} of {MaxRetries} in {args.RetryDelay.TotalSeconds:0.0} s";
     }

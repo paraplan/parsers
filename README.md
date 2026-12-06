@@ -7,6 +7,7 @@ parses them and merges them into one schedule per group, ready for the backend.
 |---|---|---|---|
 | VSU | [Vitebsk State University named after P. M. Masherov](https://www.vsu.by) (ВГУ) | Excel files on faculty pages | [`src/Paraplan.Parsers.Vsu`](src/Paraplan.Parsers.Vsu/README.md) |
 | VSTU | [Vitebsk State Technological University](https://vstu.by) (ВГТУ) | JSON API of [schedule.vstu.by](https://schedule.vstu.by) | [`src/Paraplan.Parsers.Vstu`](src/Paraplan.Parsers.Vstu/README.md) |
+| VSCE | [Vitebsk State College of Electrical Engineering](https://vgke.by) (ВГКЭ) | JSON export of the college's schedule system, with an API key | [`src/Paraplan.Parsers.Vsce`](src/Paraplan.Parsers.Vsce/README.md) |
 
 Parsers are named after the English abbreviation of the institution: VSU (ВГУ), VSTU (ВГТУ), VSCE (ВГКЭ).
 The same short name in lowercase is the parser's slug: `vsu` for folders, labels and artifacts.
@@ -72,7 +73,8 @@ Review every changed snapshot before committing: an unexpected change in a fixtu
   A failed job means the source is unreachable, its layout has changed, or the parsed data is implausible.
   While a parser fails, one issue labeled `source-check:<slug>` stays open: the first failure opens it with the errors,
   later failures add comments, and the first successful run closes it. To try it, run the workflow by hand
-  with **Fail on purpose, to try the issue reporting** checked. `raw/<slug>/` is kept between runs in the Actions cache, so unchanged files are
+  with **Fail on purpose, to try the issue reporting** checked. VSCE needs the repository secret `VSCE_API_KEY`;
+  only its job gets it. `raw/<slug>/` is kept between runs in the Actions cache, so unchanged files are
   not downloaded again and a file that fails to download is read from the archive.
 - **Dependabot** (`.github/dependabot.yml`) — twice a year (1 February and 1 August, between sessions), one pull request for the actions and one for the NuGet packages, majors included.
 

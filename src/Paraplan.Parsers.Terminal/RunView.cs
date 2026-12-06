@@ -144,11 +144,40 @@ public sealed class RunView
 
         // Away from the command that started the run.
         _console.WriteLine();
-        _console.Write(new Text(_brand.Logo.TrimEnd() + Environment.NewLine, new Style(_brand.Color)));
+        if (LogoFor(_brand.Logo, _console.Profile.Width) is { } logo)
+            _console.Write(new Text(logo + Environment.NewLine, new Style(_brand.Color)));
         _console.MarkupLine(Paint(title, Muted));
         if (note is not null)
             _console.MarkupLine(Paint(note, Muted));
         _console.WriteLine();
+    }
+
+    /// <summary>
+    /// The logo as wide as the console allows: whole; its first word alone, «VSCE» without «PARSER», where the whole
+    /// one would wrap into a mess; or none, where even that would. The title line under it names the parser anyway.
+    /// </summary>
+    internal static string? LogoFor(string logo, int width)
+    {
+        var lines = logo.TrimEnd().Split('\n').Select(l => l.TrimEnd('\r', ' ')).ToArray();
+        if (lines.Max(l => l.Length) <= width)
+            return string.Join(Environment.NewLine, lines);
+
+        // The first word ends where every line has a run of spaces after some letters: the gap between the words.
+        const int gap = 3;
+        var widest = lines.Max(l => l.Length);
+        for (var column = 1; column + gap <= widest; column++)
+        {
+            if (lines.All(l => Blank(l, column, gap)) && lines.Any(l => l[..Math.Min(column, l.Length)].Trim().Length > 0))
+            {
+                var word = lines.Select(l => l[..Math.Min(column, l.Length)].TrimEnd()).ToArray();
+                return word.Max(l => l.Length) <= width ? string.Join(Environment.NewLine, word) : null;
+            }
+        }
+
+        return null;
+
+        static bool Blank(string line, int from, int length) =>
+            Enumerable.Range(from, length).All(i => i >= line.Length || line[i] == ' ');
     }
 
     /// <summary>Runs one stage of the plan, showing its progress while it goes.</summary>
@@ -324,6 +353,19 @@ public sealed class RunView
         }
     }
 
+    /// <summary>The time chart's colors for the stages after the first, which has the brand's.</summary>
+    private static readonly Color[] StageColors = [Color.Green, Color.Olive, Color.Fuchsia, Color.Teal];
+
+    /// <summary>A standard terminal color and its bright twin: side by side in a chart they read as one.</summary>
+    private static readonly (Color Standard, Color Bright)[] Twins =
+    [
+        (Color.Maroon, Color.Red), (Color.Green, Color.Lime), (Color.Olive, Color.Yellow),
+        (Color.Navy, Color.Blue), (Color.Purple, Color.Fuchsia), (Color.Teal, Color.Aqua),
+    ];
+
+    private static bool SameHue(Color a, Color b) =>
+        a == b || Twins.Any(t => (t.Standard == a && t.Bright == b) || (t.Standard == b && t.Bright == a));
+
     /// <summary>The run was stopped (Ctrl+C) before it ended.</summary>
     /// <param name="note">What was kept: «manifest saved».</param>
     public void Interrupted(string note)
@@ -498,7 +540,7 @@ public sealed class RunView
         var timed = _stages.Where(s => s.Elapsed > TimeSpan.Zero).ToList();
         if (timed.Count > 1)
         {
-            Color[] colors = [_brand.Color, Color.Green, Color.Olive, Color.Fuchsia, Color.Teal];
+            Color[] colors = [_brand.Color, .. StageColors.Where(c => !SameHue(c, _brand.Color))];
             var chart = new BreakdownChart()
                 .Width(ChartWidthFor(_console, written is null ? [summary] : [summary, written]))
                 .UseValueFormatter(seconds => Elapsed(TimeSpan.FromSeconds(seconds)));

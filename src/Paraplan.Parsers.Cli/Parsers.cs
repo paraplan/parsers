@@ -1,5 +1,6 @@
 using System.CommandLine;
 using Paraplan.Parsers.Terminal;
+using Paraplan.Parsers.Vsce;
 using Paraplan.Parsers.Vsu;
 using Paraplan.Parsers.Vstu;
 
@@ -15,5 +16,6 @@ internal static class Parsers
     [
         new(VsuCommand.Brand, VsuCommand.Create()),
         new(VstuCommand.Brand, VstuCommand.Create()),
+        new(VsceCommand.Brand, VsceCommand.Create()),
     ];
 }
