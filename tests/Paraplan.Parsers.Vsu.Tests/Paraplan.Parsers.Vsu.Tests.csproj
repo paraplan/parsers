@@ -35,6 +35,7 @@
     <Using Include="Xunit" />
     <Using Include="VerifyTests" />
     <Using Include="VerifyXunit.Verifier" Static="true" />
+    <Using Include="Paraplan.Parsers.Common" />
   </ItemGroup>
 
   <ItemGroup>

@@ -9,7 +9,7 @@ namespace Paraplan.Parsers.Vsu.Discovery;
 /// </param>
 /// <remarks>
 /// The form of study is not taken from the page: faculties put part-time files into the full-time column and back.
-/// It is read from the file instead, see <c>Parsing.StudyForm</c>.
+/// It is read from the file instead, see <c>Parsing.StudyForms</c>.
 /// </remarks>
 public sealed record ScheduleFile(
     Faculty Faculty,

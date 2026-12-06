@@ -521,12 +521,18 @@
           "xunit.v3.runner.common": "[4.0.4]"
         }
       },
+      "paraplan.parsers.common": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.Http.Resilience": "[11.0.1, )"
+        }
+      },
       "paraplan.parsers.vsu": {
         "type": "Project",
         "dependencies": {
           "AngleSharp": "[1.11.0, )",
           "ExcelDataReader": "[3.9.0, )",
-          "Microsoft.Extensions.Http.Resilience": "[11.0.1, )",
+          "Paraplan.Parsers.Common": "[1.0.0, )",
           "Spectre.Console": "[0.57.2, )",
           "System.CommandLine": "[3.0.0, )"
         }

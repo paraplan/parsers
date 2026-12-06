@@ -2,18 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace Paraplan.Parsers.Vsu.Parsing;
 
-public enum StudyForm
-{
-    Unknown,
-    /// <summary>ДФПО, «дневная форма получения образования»; groups end with «д» (26ДО1д).</summary>
-    FullTime,
-    /// <summary>
-    /// ЗФПО, «заочная форма получения образования»; groups end with «з» or «зс» (23ПИнж1з, 26Пр1зс).
-    /// Includes the distance form («дистанционная»), which the Code on Education treats as a kind of part-time study.
-    /// </summary>
-    PartTime,
-}
-
+/// <summary>Reads a <see cref="StudyForm"/> from VSU group names and file headers.</summary>
 public static partial class StudyForms
 {
     /// <summary>

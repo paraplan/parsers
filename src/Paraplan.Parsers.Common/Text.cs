@@ -1,10 +1,10 @@
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Paraplan.Parsers.Vsu;
+namespace Paraplan.Parsers.Common;
 
 /// <summary>
-/// Cleans text typed by people into spreadsheets, so the same thing always reads the same way.
+/// Cleans text typed by people into spreadsheets and schedule systems, so the same thing always reads the same way.
 /// Every text field the parsers produce goes through here.
 /// </summary>
 public static partial class Text
