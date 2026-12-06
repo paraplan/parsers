@@ -1,16 +1,18 @@
-# Weekly pull requests to dev that update the workflow actions and the NuGet packages.
+# Pull requests to dev that update the workflow actions and the NuGet packages, twice a year, between sessions:
+# on 1 February, after the winter session, and on 1 August, before the autumn semester. A parser needs fresh
+# packages rarely, an update never lands in the middle of exams, and one pull request per ecosystem is easy
+# to review in one go.
+# Security fixes do not wait for the schedule: Dependabot alerts and security updates come as soon as they are known.
 # The target branch is set explicitly: otherwise Dependabot targets the repository's default branch.
-# Minor and patch updates of packages come together in one pull request; a major update, which may change
-# behaviour or break the build, comes in a pull request of its own, so it does not hold the others back.
-# The test packages always move together, majors included: xunit, its runner and Verify depend on each other.
-# Actions are always grouped too: their major versions mostly move to a newer Node runtime.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     target-branch: dev
     schedule:
-      interval: weekly
+      interval: cron
+      cronjob: "0 9 1 2,8 *"
+      timezone: Europe/Minsk
     groups:
       actions:
         patterns: ["*"]
@@ -19,11 +21,9 @@ updates:
     directory: /
     target-branch: dev
     schedule:
-      interval: weekly
+      interval: cron
+      cronjob: "0 9 1 2,8 *"
+      timezone: Europe/Minsk
     groups:
-      # A package goes to the first group that matches it.
-      testing:
-        patterns: ["xunit*", "Verify.*", "Microsoft.NET.Test.Sdk"]
       packages:
         patterns: ["*"]
-        update-types: [minor, patch]

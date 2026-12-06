@@ -56,7 +56,7 @@ Review every changed snapshot before committing: an unexpected change in a fixtu
   later failures add comments, and the first successful run closes it. To try it, run the workflow by hand
   with **Fail on purpose, to try the issue reporting** checked. `raw/<slug>/` is kept between runs in the Actions cache, so unchanged files are
   not downloaded again and a file that fails to download is read from the archive.
-- **Dependabot** (`.github/dependabot.yml`) — once a week, one pull request for the actions and one for the NuGet packages.
+- **Dependabot** (`.github/dependabot.yml`) — twice a year (1 February and 1 August, between sessions), one pull request for the actions and one for the NuGet packages, majors included.
 
 The SDK version comes from `global.json` (.NET 10, any feature band). Package versions are exact in every
 `PackageReference`, with no ranges or wildcards, so a restore resolves the same packages everywhere.
