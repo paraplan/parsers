@@ -1,7 +1,8 @@
-# Crawls the live site to catch layout changes early.
-# Unlike CI, this depends on vsu.by being reachable, so it runs on a schedule rather than on every push.
+# Runs every parser against its live source to catch layout changes early.
+# Unlike CI, this depends on the institutions' sites being reachable, so it runs on a schedule rather than on every push.
 #
-# While the check is failing, one issue labeled `source-check` stays open: the first failure opens it,
+# Each parser runs in a job of its own, so one failing site does not hide problems of another.
+# While a parser is failing, one issue labeled `source-check:<slug>` stays open: the first failure opens it,
 # every next one adds a comment, and the first successful run closes it.
 name: Source check
 
@@ -19,18 +20,25 @@ permissions:
   contents: read
   issues: write
 
-# A run started by hand while the daily one is going waits for it: otherwise both could open an issue.
-concurrency:
-  group: source-check
-
 jobs:
   source:
+    name: ${{ matrix.parser }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - parser: vsu
+            project: Paraplan.Parsers.Vsu
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # A run started by hand while the daily one is going waits for it: otherwise both could open an issue.
+    concurrency:
+      group: source-check-${{ matrix.parser }}
     env:
       GH_REPO: ${{ github.repository }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-      LABEL: source-check
+      LABEL: source-check:${{ matrix.parser }}
+      DATA: raw/${{ matrix.parser }}
     steps:
       - uses: actions/checkout@v7
 
@@ -40,24 +48,25 @@ jobs:
           cache: true
           cache-dependency-path: "**/packages.lock.json"
 
-      # raw/ is the manifest and the archive of downloaded files. Kept between runs, it lets the parser
+      # raw/<slug>/ is the manifest and the archive of downloaded files. Kept between runs, it lets the parser
       # skip unchanged files (304), tell new files from changed ones, and fall back to the archive
       # when a file fails to download. Each run saves a new cache; the next one restores the latest.
       - name: Restore downloaded files
         uses: actions/cache/restore@v6
         with:
-          path: raw
-          key: raw-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: raw-
+          path: ${{ env.DATA }}
+          key: raw-${{ matrix.parser }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: raw-${{ matrix.parser }}-
 
       # `shell: bash` adds pipefail: without it the step takes tee's exit code and never fails.
       # `2>&1` puts errors (written to stderr) into the log file and the summary too.
-      - name: Crawl, fetch and parse vsu.by
+      - name: Crawl, fetch and parse
         shell: bash
         env:
+          PROJECT: src/${{ matrix.project }}
           SIMULATE_FAILURE: ${{ inputs.simulate-failure }}
         run: |
-          dotnet run --project src/Paraplan.Parsers.Vsu --configuration Release -- --output parsed.json 2>&1 | tee run.log
+          dotnet run --project "$PROJECT" --configuration Release -- --data "$DATA" --output parsed.json 2>&1 | tee run.log
           if [ "$SIMULATE_FAILURE" = "true" ]; then
             echo "ERROR Simulated failure, started by hand to try the issue reporting." | tee -a run.log
             exit 1
@@ -66,17 +75,17 @@ jobs:
       # Also after a failure, so files that did download are not fetched again.
       # Not when the run stopped before the parser wrote a manifest: an empty cache would replace the archive.
       - name: Save downloaded files
-        if: always() && hashFiles('raw/manifest.json') != ''
+        if: always() && hashFiles(format('raw/{0}/manifest.json', matrix.parser)) != ''
         uses: actions/cache/save@v6
         with:
-          path: raw
-          key: raw-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.DATA }}
+          key: raw-${{ matrix.parser }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload parsed data
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: parsed
+          name: parsed-${{ matrix.parser }}
           path: parsed.json
           if-no-files-found: ignore
 
@@ -84,7 +93,7 @@ jobs:
         if: always()
         run: |
           {
-            echo '### Source check'
+            echo "### Source check: ${{ matrix.parser }}"
             echo '```'
             cat run.log 2>/dev/null || echo 'No output.'
             echo '```'
@@ -97,10 +106,11 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          PARSER: ${{ matrix.parser }}
           BRANCH: ${{ github.ref_name }}
           TRIGGER: ${{ github.event_name }}
         run: |
-          gh label create "$LABEL" --color D93F0B --description "The daily source check is failing" --force
+          gh label create "$LABEL" --color D93F0B --description "The daily source check of $PARSER is failing" --force
 
           {
             echo "**Run:** $RUN_URL"
@@ -129,7 +139,7 @@ jobs:
           if [ -n "$issue" ]; then
             gh issue comment "$issue" --body-file body.md
           else
-            gh issue create --title "Source check is failing" --label "$LABEL" --body-file body.md
+            gh issue create --title "Source check is failing: $PARSER" --label "$LABEL" --body-file body.md
           fi
 
       - name: Close the issue once the check passes

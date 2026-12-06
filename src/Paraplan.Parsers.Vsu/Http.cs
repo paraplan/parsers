@@ -48,7 +48,7 @@ public static class Http
         };
 
         var client = new HttpClient(handler) { Timeout = TotalTimeout };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd($"ParaplanParser/{Banner.Version} (+https://github.com/paraplan/parser-vsu)");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd($"ParaplanParser/{Banner.Version} (+https://github.com/paraplan/parsers)");
         return client;
     }
 
