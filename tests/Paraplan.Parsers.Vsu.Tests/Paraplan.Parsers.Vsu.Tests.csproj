@@ -7,6 +7,11 @@
     <IsPackable>false</IsPackable>
     <!-- xUnit v3 test projects are executables. -->
     <OutputType>Exe</OutputType>
+    <!--
+      Run tests on Microsoft.Testing.Platform, which `dotnet test` uses as the runner set in global.json.
+      Newer xunit.v3 versions no longer run through VSTest on the .NET 10 SDK.
+    -->
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
     <!-- Like the parser itself, so test results do not depend on the system language. -->
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
