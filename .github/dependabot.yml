@@ -1,5 +1,8 @@
 # Weekly pull requests to dev that update the workflow actions and the NuGet packages.
-# Updates are grouped, so each ecosystem gives at most one pull request a week.
+# Minor and patch updates of packages come together in one pull request; a major update, which may change
+# behaviour or break the build, comes in a pull request of its own, so it does not hold the others back.
+# The test packages always move together, majors included: xunit, its runner and Verify depend on each other.
+# Actions are always grouped too: their major versions mostly move to a newer Node runtime.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -15,5 +18,9 @@ updates:
     schedule:
       interval: weekly
     groups:
+      # A package goes to the first group that matches it.
+      testing:
+        patterns: ["xunit*", "Verify.*", "Microsoft.NET.Test.Sdk"]
       packages:
         patterns: ["*"]
+        update-types: [minor, patch]
