@@ -124,7 +124,12 @@ internal sealed class VsuView(RunView run)
             Summary(merged),
             elapsed,
             output,
-            new RunTotals(merged.Groups.Count, merged.Days.Count, merged.Decisions.Count(d => d.IsAmbiguous))));
+            new RunTotals(
+                merged.Groups.Count,
+                merged.Days.Count,
+                // The session is kept apart from the classes; an entry that repeats a class is already dropped by the merge.
+                Classes: merged.Days.Sum(d => d.Lessons.Count) + merged.Sessions.Count,
+                Warnings: merged.Decisions.Count(d => d.IsAmbiguous))));
 
     /// <summary>Single downloads slower than this are pointed out: usually trouble on the site.</summary>
     private static readonly TimeSpan SlowDownload = TimeSpan.FromSeconds(2);
@@ -138,9 +143,10 @@ internal sealed class VsuView(RunView run)
                $"{sessions.Count} session schedules {Dot} {sessions.Sum(f => f.Assessments!.Assessments.Count)} entries";
     }
 
-    /// <summary>«279 groups · 2388 group days · 620 session entries».</summary>
+    /// <summary>«279 groups · 2388 group days · 6046 classes · 620 session entries».</summary>
     private static string Summary(MergedSchedule merged) =>
-        $"{merged.Groups.Count} groups {Dot} {merged.Days.Count} group days {Dot} {merged.Sessions.Count} session entries";
+        $"{merged.Groups.Count} groups {Dot} {merged.Days.Count} group days {Dot} " +
+        $"{merged.Days.Sum(d => d.Lessons.Count)} classes {Dot} {merged.Sessions.Count} session entries";
 
     private static string Range(DateOnly? from) => from is { } start ? $"from {start:yyyy-MM-dd}" : "past included";
 

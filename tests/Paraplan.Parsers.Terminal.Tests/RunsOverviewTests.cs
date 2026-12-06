@@ -13,10 +13,10 @@ public sealed partial class RunsOverviewTests : IDisposable
     private static readonly IReadOnlyList<ParserOutcome> Runs =
     [
         new(First, 0, TimeSpan.FromSeconds(14.3), new RunResult(
-            [], "284 groups · 2274 group days · 925 session entries", TimeSpan.FromSeconds(14.2), Totals: new RunTotals(284, 2274, 2))),
+            [], "284 groups · 2274 group days · 925 session entries", TimeSpan.FromSeconds(14.2), Totals: new RunTotals(284, 2274, 6976, 2))),
         new(Second, 1, TimeSpan.FromSeconds(73), new RunResult(
             ["group/338: HTTP 502", "group/exam/338: HTTP 502"], "98 groups · 9430 group days · 29598 classes", TimeSpan.FromSeconds(72.9),
-            Totals: new RunTotals(98, 9430, 79))),
+            Totals: new RunTotals(98, 9430, 29598, 79))),
         new(Third, 1, TimeSpan.FromSeconds(0.4), Result: null),
     ];
 
@@ -45,7 +45,7 @@ public sealed partial class RunsOverviewTests : IDisposable
     {
         RunsOverview.Write([Runs[2]], OutputMode.Plain, RunView.CreateConsole(OutputMode.Plain, _out), github: null);
 
-        Assert.Contains("0 groups · 0 group days · 0 errors · 0 warnings", _out.ToString());
+        Assert.Contains("0 groups · 0 group days · 0 classes · 0 errors · 0 warnings", _out.ToString());
     }
 
     [GeneratedRegex(@"\x1b\[([0-9;]*)m")]

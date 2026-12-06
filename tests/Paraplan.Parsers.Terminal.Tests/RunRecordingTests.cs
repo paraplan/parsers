@@ -10,10 +10,10 @@ public class RunRecordingTests
     public async Task Keeps_the_result_a_run_finishes_with()
     {
         using var recording = RunRecording.Start();
-        var result = new RunResult([], "12 groups", TimeSpan.FromSeconds(1), Totals: new RunTotals(12, 40, 3));
+        var result = new RunResult([], "12 groups", TimeSpan.FromSeconds(1), Totals: new RunTotals(12, 40, 120, 3));
 
         // As a parser does: on its own async flow, under the code that started the recording.
-        await Task.Run(() => Finish(result));
+        await Task.Run(() => Finish(result), TestContext.Current.CancellationToken);
 
         Assert.Same(result, recording.ResultOf(Brand));
     }
@@ -40,7 +40,7 @@ public class RunRecordingTests
     [Fact]
     public void Totals_add_up()
     {
-        Assert.Equal(new RunTotals(382, 11704, 81), new RunTotals(284, 2274, 2) + new RunTotals(98, 9430, 79));
+        Assert.Equal(new RunTotals(382, 11704, 36574, 81), new RunTotals(284, 2274, 6976, 2) + new RunTotals(98, 9430, 29598, 79));
     }
 
     private static void Finish(RunResult result)

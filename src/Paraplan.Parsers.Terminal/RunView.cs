@@ -21,13 +21,17 @@ public sealed record RunResult(
     IReadOnlyList<string> Errors, string Summary, TimeSpan Elapsed, FileInfo? Output = null, RunTotals? Totals = null);
 
 /// <summary>What a run produced, in the numbers every parser has, so the runs of several parsers add up.</summary>
+/// <param name="Classes">
+/// Everything on the groups' schedules, the session included: credit tests, exams, consultations and defenses count
+/// whether a parser keeps them among the classes or apart. The same event is counted once.
+/// </param>
 /// <param name="Warnings">Things a person should look at that do not fail the run: odd data, ambiguous choices.</param>
-public sealed record RunTotals(int Groups, int GroupDays, int Warnings)
+public sealed record RunTotals(int Groups, int GroupDays, int Classes, int Warnings)
 {
-    public static RunTotals Zero { get; } = new(0, 0, 0);
+    public static RunTotals Zero { get; } = new(0, 0, 0, 0);
 
     public static RunTotals operator +(RunTotals a, RunTotals b) =>
-        new(a.Groups + b.Groups, a.GroupDays + b.GroupDays, a.Warnings + b.Warnings);
+        new(a.Groups + b.Groups, a.GroupDays + b.GroupDays, a.Classes + b.Classes, a.Warnings + b.Warnings);
 }
 
 /// <summary>
@@ -483,7 +487,12 @@ public sealed class RunView
             ? $"{Theme.Done} Done in {Elapsed(result.Elapsed)}"
             : $"{Failed} {Count(result.Errors.Count, "error")} {Dot} {Elapsed(result.Elapsed)}";
 
-        var rows = new List<IRenderable> { new Markup(Markup.Escape(result.Summary)) };
+        var summary = new Markup(Markup.Escape(result.Summary));
+        var written = result.Output is { } output
+            ? new Markup($"{Paint(Arrow, _brand.Color)} {Link(output.FullName, new Uri(output.FullName).AbsoluteUri)}")
+            : null;
+
+        var rows = new List<IRenderable> { summary };
 
         // Where the time went, so a slow stage stands out.
         var timed = _stages.Where(s => s.Elapsed > TimeSpan.Zero).ToList();
@@ -491,15 +500,15 @@ public sealed class RunView
         {
             Color[] colors = [_brand.Color, Color.Green, Color.Olive, Color.Fuchsia, Color.Teal];
             var chart = new BreakdownChart()
-                .Width(Math.Min(_console.Profile.Width - 6, ChartWidth))
+                .Width(ChartWidthFor(_console, written is null ? [summary] : [summary, written]))
                 .UseValueFormatter(seconds => Elapsed(TimeSpan.FromSeconds(seconds)));
             for (var i = 0; i < timed.Count; i++)
                 chart.AddItem(timed[i].Name, timed[i].Elapsed.TotalSeconds, colors[i % colors.Length]);
             rows.Add(chart);
         }
 
-        if (result.Output is { } output)
-            rows.Add(new Markup($"{Paint(Arrow, _brand.Color)} {Link(output.FullName, new Uri(output.FullName).AbsoluteUri)}"));
+        if (written is not null)
+            rows.Add(written);
 
         var color = ok ? Success : Error;
         return new Panel(new Rows(rows))
@@ -507,6 +516,18 @@ public sealed class RunView
             .Border(BoxBorder.Rounded)
             .BorderColor(color)
             .Padding(1, 0, 1, 0);
+    }
+
+    /// <summary>
+    /// How wide a time chart in a card is: as wide as the card's other <paramref name="content"/>, so it spans the card,
+    /// but no narrower than <see cref="ChartWidth"/> and no wider than the console leaves room for.
+    /// </summary>
+    internal static int ChartWidthFor(IAnsiConsole console, IReadOnlyList<IRenderable> content)
+    {
+        var room = console.Profile.Width - 6;
+        var options = RenderOptions.Create(console);
+        var widest = content.Max(item => item.Measure(options, room).Max);
+        return Math.Min(Math.Max(widest, ChartWidth), room);
     }
 
     private void WritePlainSummary(RunResult result)

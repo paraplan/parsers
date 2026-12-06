@@ -16,19 +16,18 @@ public sealed record ParserOutcome(Brand Brand, int Exit, TimeSpan Elapsed, RunR
 /// <summary>The end of <c>paraplan all</c>: what each parser produced, and what they add up to.</summary>
 /// <remarks>
 /// <code>
-/// ╭─ ✓ 2 parsers done in 927 ms ────────────────────────────────────────────────╮
-/// │ ✓ VSU    284 groups · 2274 group days · 925 session entries         520 ms │
-/// │ ✓ VSTU   98 groups · 9430 group days · 29598 classes                407 ms │
-/// │                                                                             │
-/// │ Σ Total  382 groups · 11704 group days · 0 errors · 79 warnings     927 ms │
-/// │ ████████████████████████████████████████▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌   │
-/// │ ■ VSU 520 ms                         ■ VSTU 407 ms                         │
-/// ╰─────────────────────────────────────────────────────────────────────────────╯
+/// ╭─✓ 2 parsers done in 941 ms──────────────────────────────────────────────────────────────╮
+/// │ ✓ VSU    284 groups · 2274 group days · 925 session entries                      523 ms │
+/// │ ✓ VSTU   98 groups · 9430 group days · 29598 classes                             418 ms │
+/// │                                                                                         │
+/// │ Σ Total  382 groups · 11704 group days · 36569 classes · 0 errors · 83 warnings  941 ms │
+/// │ ████████████████████████████████████████████████████████████████████████                │
+/// │ ■ VSU 523 ms                       ■ VSTU 418 ms                                        │
+/// ╰─────────────────────────────────────────────────────────────────────────────────────────╯
 /// </code>
 /// </remarks>
 public static class RunsOverview
 {
-    private const int ChartWidth = 72;
     private const string TotalName = "Total";
 
     /// <summary>Shows the overview on the process's own console.</summary>
@@ -56,9 +55,9 @@ public static class RunsOverview
 
     /// <summary>
     /// <code>
-    ///  ✓ VSU    284 groups · 2274 group days · 925 session entries · 520 ms
-    ///  ✓ VSTU   98 groups · 9430 group days · 29598 classes · 407 ms
-    ///  Σ Total  382 groups · 11704 group days · 0 errors · 79 warnings · 927 ms
+    ///  ✓ VSU    284 groups · 2274 group days · 925 session entries · 523 ms
+    ///  ✓ VSTU   98 groups · 9430 group days · 29598 classes · 418 ms
+    ///  Σ Total  382 groups · 11704 group days · 36569 classes · 0 errors · 83 warnings · 941 ms
     /// </code>
     /// </summary>
     private static void WritePlain(Overview overview, IAnsiConsole console)
@@ -96,7 +95,7 @@ public static class RunsOverview
         if (timed.Count > 1)
         {
             var chart = new BreakdownChart()
-                .Width(Math.Min(console.Profile.Width - 6, ChartWidth))
+                .Width(RunView.ChartWidthFor(console, [grid]))
                 .UseValueFormatter(seconds => Elapsed(TimeSpan.FromSeconds(seconds)));
             foreach (var run in timed)
                 chart.AddItem(run.Brand.Name, run.Elapsed.TotalSeconds, run.Brand.Color);
@@ -157,7 +156,7 @@ public static class RunsOverview
             ? $"{Done} {Count(runs.Count, "parser")} done in {Theme.Elapsed(Elapsed)}"
             : $"{Failed} {runs.Count(r => !r.Ok)} of {Count(runs.Count, "parser")} failed {Dot} {Theme.Elapsed(Elapsed)}";
 
-        /// <summary>«382 groups · 11704 group days · 0 errors · 79 warnings».</summary>
+        /// <summary>«382 groups · 11704 group days · 36569 classes · 0 errors · 83 warnings».</summary>
         public string Total
         {
             get
@@ -165,6 +164,7 @@ public static class RunsOverview
                 var totals = runs.Select(r => r.Result?.Totals).OfType<RunTotals>().Aggregate(RunTotals.Zero, (sum, t) => sum + t);
                 var errors = runs.Sum(r => r.Result?.Errors.Count ?? 0);
                 return $"{Count(totals.Groups, "group")} {Dot} {Count(totals.GroupDays, "group day")} {Dot} " +
+                       $"{Count(totals.Classes, "class", "classes")} {Dot} " +
                        $"{Count(errors, "error")} {Dot} {Count(totals.Warnings, "warning")}";
             }
         }
