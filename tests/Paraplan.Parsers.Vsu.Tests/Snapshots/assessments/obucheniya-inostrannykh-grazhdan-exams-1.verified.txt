@@ -1,0 +1,198 @@
+﻿{
+  Faculty: The faculty of foreign citizens training,
+  StudyForm: FullTime,
+  Kind: Exam,
+  Title: EXAMINATION SCHEDULE,
+  Groups: [
+    {
+      Name: 26ДЗ1д_АНГЛ,
+      StudyForm: FullTime,
+      Course: 1,
+      Specialty: Дизайн предметно-пространственной среды (для граждан КНР),
+      Subgroups: [
+        26ДЗ1д_АНГЛ_1,
+        26ДЗ1д_АНГЛ_2
+      ]
+    },
+    {
+      Name: 26МО1д_АНГЛ,
+      StudyForm: FullTime,
+      Course: 1,
+      Specialty: Музыкальное образование для граждан КНР,
+      Subgroups: [
+        26МО1д_АНГЛ_1,
+        26МО1д_АНГЛ_2
+      ]
+    },
+    {
+      Name: 26ПИ1д_АНГЛ,
+      StudyForm: FullTime,
+      Course: 1,
+      Specialty: Applied computer science,
+      Subgroups: [
+        26ПИ1д_АНГЛ_1
+      ]
+    },
+    {
+      Name: 26ПИнж1д_АНГЛ,
+      StudyForm: FullTime,
+      Course: 1,
+      Specialty: Программная инженерия (для граждан КНР),
+      Subgroups: [
+        26ПИнж1д_АНГЛ_1
+      ]
+    },
+    {
+      Name: 26ПР1д_АНГЛ,
+      StudyForm: FullTime,
+      Course: 1,
+      Specialty: Правоведение (для граждан КНР),
+      Subgroups: [
+        26ПР1д_АНГЛ_1,
+        26ПР1д_АНГЛ_2
+      ]
+    }
+  ],
+  Assessments: [
+    {
+      Group: 26ПИ1д_АНГЛ,
+      Subgroups: [
+        26ПИ1д_АНГЛ_1
+      ],
+      Date: 2026-12-29,
+      Start: 14:40,
+      Subject: Philosophy,
+      IsConsultation: true,
+      Teachers: [
+        Golubev V. A.
+      ],
+      Room: Academic building No. 1, room 208 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 26ПИ1д_АНГЛ,
+      Subgroups: [
+        26ПИ1д_АНГЛ_1
+      ],
+      Date: 2027-01-04,
+      Start: 09:35,
+      Subject: Philosophy,
+      IsConsultation: false,
+      Teachers: [
+        Golubev V. A.
+      ],
+      Room: Academic building No. 1, room 208 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 26ПИ1д_АНГЛ,
+      Subgroups: [
+        26ПИ1д_АНГЛ_1
+      ],
+      Date: 2027-01-06,
+      Start: 09:35,
+      Subject: Fundamentals and methodologies of programming,
+      IsConsultation: true,
+      Teachers: [
+        Soldatov D. A.
+      ],
+      Room: Academic building No. 1, room 417 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 26ПИ1д_АНГЛ,
+      Subgroups: [
+        26ПИ1д_АНГЛ_1
+      ],
+      Date: 2027-01-08,
+      Start: 09:35,
+      Subject: Fundamentals and methodologies of programming,
+      IsConsultation: false,
+      Teachers: [
+        Soldatov D. A.
+      ],
+      Room: Academic building No. 1, room 317 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 26ПИ1д_АНГЛ,
+      Subgroups: [
+        26ПИ1д_АНГЛ_1
+      ],
+      Date: 2027-01-11,
+      Start: 09:35,
+      Subject: Discrete mathematics and Mathematical logic,
+      IsConsultation: true,
+      Teachers: [
+        Osipov A. V.
+      ],
+      Room: Academic building No. 1, room 208 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 26ПИ1д_АНГЛ,
+      Subgroups: [
+        26ПИ1д_АНГЛ_1
+      ],
+      Date: 2027-01-12,
+      Start: 11:30,
+      Subject: Discrete mathematics and Mathematical logic,
+      IsConsultation: false,
+      Teachers: [
+        Osipov A. V.
+      ],
+      Room: Academic building No. 1, room 208 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 26ПИ1д_АНГЛ,
+      Subgroups: [
+        26ПИ1д_АНГЛ_1
+      ],
+      Date: 2027-01-15,
+      Start: 13:05,
+      Subject: Mathemathical analysis,
+      IsConsultation: true,
+      Teachers: [
+        Borodich S. M.
+      ],
+      Room: Academic building No. 1, room 208 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 26ПИ1д_АНГЛ,
+      Subgroups: [
+        26ПИ1д_АНГЛ_1
+      ],
+      Date: 2027-01-16,
+      Start: 09:35,
+      Subject: Mathemathical analysis,
+      IsConsultation: false,
+      Teachers: [
+        Borodich S. M.
+      ],
+      Room: Academic building No. 1, room 208 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 26ПИ1д_АНГЛ,
+      Subgroups: [
+        26ПИ1д_АНГЛ_1
+      ],
+      Date: 2027-01-20,
+      Start: 09:35,
+      Subject: Analytical geometery,
+      IsConsultation: true,
+      Teachers: [
+        Podoksenov M. N.
+      ],
+      Room: Academic building No. 1, room 208 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 26ПИ1д_АНГЛ,
+      Subgroups: [
+        26ПИ1д_АНГЛ_1
+      ],
+      Date: 2027-01-21,
+      Start: 09:35,
+      Subject: Analytical geometery,
+      IsConsultation: false,
+      Teachers: [
+        Podoksenov M. N.
+      ],
+      Room: Academic building No. 1, room 317 (33 Moskovsky Avenue)
+    }
+  ]
+}

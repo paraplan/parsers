@@ -14,6 +14,9 @@ public class AssessmentSheetTests
     [InlineData("fakultet-gumanitarnogo-znaniya-i-kommunikacij-practice-2", AssessmentKind.Credit, 1, 1)]
     [InlineData("fakultet-gumanitarnogo-znaniya-i-kommunikacij-defenses-bf", AssessmentKind.Defense, 1, 3)]
     [InlineData("sotsialnoj-pedagogiki-i-psikhologii-defenses", AssessmentKind.Defense, 4, 6)]
+    [InlineData("obucheniya-inostrannykh-grazhdan-exams-1", AssessmentKind.Exam, 5, 10)]
+    [InlineData("obucheniya-inostrannykh-grazhdan-exams-2", AssessmentKind.Exam, 5, 10)]
+    [InlineData("obucheniya-inostrannykh-grazhdan-credits-2", AssessmentKind.Credit, 5, 31)]
     public void Reads_every_group_and_assessment(string fixture, AssessmentKind kind, int groups, int assessments)
     {
         var schedule = Parse(fixture);
@@ -172,6 +175,57 @@ public class AssessmentSheetTests
         Assert.Equal("Математики и информационных технологий", schedule.Faculty);
         Assert.Equal(StudyForm.FullTime, schedule.StudyForm);
         Assert.Equal(StudyForm.PartTime, schedule.Groups.Single(g => g.Name == "23ПИнж1з").StudyForm);
+    }
+
+    [Fact]
+    public void Reads_english_exam_cell()
+    {
+        var schedule = Parse("obucheniya-inostrannykh-grazhdan-exams-1");
+        var consultation = schedule.Assessments[0];
+        var exam = schedule.Assessments[1];
+
+        Assert.Equal("EXAMINATION SCHEDULE", schedule.Title);
+        Assert.Equal("The faculty of foreign citizens training", schedule.Faculty);
+        Assert.Equal(StudyForm.FullTime, schedule.StudyForm);
+
+        Assert.True(consultation.IsConsultation);
+        Assert.Equal("Philosophy", consultation.Subject);
+        Assert.Equal(new DateOnly(2026, 12, 29), consultation.Date);
+        Assert.Equal(new TimeOnly(14, 40), consultation.Start);
+
+        Assert.False(exam.IsConsultation);
+        Assert.Equal("26ПИ1д_АНГЛ", exam.Group);
+        Assert.Equal(new[] { "26ПИ1д_АНГЛ_1" }, exam.Subgroups);
+        Assert.Equal("Philosophy", exam.Subject);
+        Assert.Equal(new[] { "Golubev V. A." }, exam.Teachers);
+        Assert.Equal("Academic building No. 1, room 208 (33 Moskovsky Avenue)", exam.Room);
+        Assert.Equal(new TimeOnly(9, 35), exam.Start);
+        Assert.Null(exam.Note);
+    }
+
+    [Fact]
+    public void Reads_english_course_and_specialty_headers()
+    {
+        // The course is «1 year» over one column and «1 курс» over the others; a merged «2 year» over all in credits.
+        Assert.All(Parse("obucheniya-inostrannykh-grazhdan-exams-1").Groups, g => Assert.Equal(1, g.Course));
+        var groups = Parse("obucheniya-inostrannykh-grazhdan-credits-2").Groups;
+
+        Assert.All(groups, g => Assert.Equal(2, g.Course));
+        Assert.Equal("Applied computer science", groups.Single(g => g.Name == "25ПИ1д_АНГЛ").Specialty);
+        Assert.Equal("Программная инженерия (для граждан КНР)", groups.Single(g => g.Name == "25ПИнж1д_АНГЛ").Specialty);
+    }
+
+    [Fact]
+    public void Reads_english_teachers_with_two_letter_initials()
+    {
+        var defense = Parse("obucheniya-inostrannykh-grazhdan-credits-2").Assessments
+            .Single(a => a.Date == new DateOnly(2026, 12, 11));
+
+        Assert.Equal("Coursework defense", defense.Subject);
+        Assert.Equal(
+            new[] { "Moroz O. L.", "Rayemskaya E. D.", "Unukovich Zh. Yu.", "Borbotko P. V." },
+            defense.Teachers);
+        Assert.Equal(new TimeOnly(18, 10), defense.Start);
     }
 
     [Fact]

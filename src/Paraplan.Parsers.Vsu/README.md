@@ -27,7 +27,7 @@ up to three times with growing delays, so a single hiccup of the site does not f
    - files are stored once under their SHA-256 (`raw/vsu/objects/ab/ab12….xlsx`);
    - `raw/vsu/manifest.json` keeps each URL's ETag, its `Last-Modified` date (which of two files is newer) and the history
      of its content hashes.
-3. **Parse** — one parser per layout, which `Layouts` tells by the file's content (a «Дата» header or a title with
+3. **Parse** — one parser per layout, which `Layouts` tells by the file's content (a «Дата» / «Date» header or a title with
    a week), since link texts mislead: «Расписание сессии» may be a week of classes. Every faculty exports both
    layouts from the same system:
    - `TimetableSheet` — weekly class schedules: groups and lessons with time, type, teacher and room,
@@ -39,6 +39,8 @@ up to three times with growing delays, so a single hiccup of the site does not f
      each with its own teacher and room, and names the part as the lesson's `Audience` («нем», «подгр. 3»);
    - `AssessmentSheet` — credit, exam and coursework defense schedules: one cell per entry with
      subject, teachers, room, start time and an optional note; consultations before exams are marked.
+     The Faculty for Foreign Citizens writes the same layout in English for its `_АНГЛ` groups
+     («EXAMINATION SCHEDULE», «Philosophy (consultation)», «Golubev V.A.», «Academic building No. 1, room 208»).
 
    Each file names its faculty and form of study in the header, and each group has its own form of study,
    taken from its name (`26ДО1д` — full-time, `23ПИнж1з`, `26Пр1зс` — part-time), since headers are sometimes wrong.
