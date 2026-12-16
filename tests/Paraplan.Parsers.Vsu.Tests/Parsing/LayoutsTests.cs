@@ -15,6 +15,7 @@ public class LayoutsTests
     [InlineData("sotsialnoj-pedagogiki-i-psikhologii-exams-1", ".xlsx")]
     [InlineData("pedagogicheskij-credits-1", ".xlsx")]
     [InlineData("fakultet-gumanitarnogo-znaniya-i-kommunikacij-defenses-io", ".xls")]
+    [InlineData("obucheniya-inostrannykh-grazhdan-exams-1", ".xlsx")] // «Date» and «EXAMINATION SCHEDULE» in English.
     public void Tells_a_session_schedule(string fixture, string extension) =>
         Assert.Equal(Layout.Session, Layouts.Detect(Sheet.Load(Fixture.Assessment(fixture, extension))));
 

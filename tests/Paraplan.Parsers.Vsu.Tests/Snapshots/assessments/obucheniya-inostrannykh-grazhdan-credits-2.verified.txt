@@ -1,0 +1,514 @@
+﻿{
+  Faculty: The faculty of foreign citizens training,
+  StudyForm: FullTime,
+  Title: CREDIT TEST SCHEDULE,
+  Groups: [
+    {
+      Name: 25ДЗ1д_АНГЛ,
+      StudyForm: FullTime,
+      Course: 2,
+      Specialty: Design of object-spatial environment,
+      Subgroups: [
+        25ДЗ1д_АНГЛ_1,
+        25ДЗ1д_АНГЛ_2
+      ]
+    },
+    {
+      Name: 25МО1д_АНГЛ,
+      StudyForm: FullTime,
+      Course: 2,
+      Specialty: Music education,
+      Subgroups: [
+        25МО1д_АНГЛ_1,
+        25МО1д_АНГЛ_2
+      ]
+    },
+    {
+      Name: 25ПИ1д_АНГЛ,
+      StudyForm: FullTime,
+      Course: 2,
+      Specialty: Applied computer science,
+      Subgroups: [
+        25ПИ1д_АНГЛ_1
+      ]
+    },
+    {
+      Name: 25ПИнж1д_АНГЛ,
+      StudyForm: FullTime,
+      Course: 2,
+      Specialty: Программная инженерия (для граждан КНР),
+      Subgroups: [
+        25ПИнж1д_АНГЛ_1,
+        25ПИнж1д_АНГЛ_2
+      ]
+    },
+    {
+      Name: 25ПР1д_АНГЛ,
+      StudyForm: FullTime,
+      Course: 2,
+      Specialty: Jurisprudence,
+      Subgroups: [
+        25ПР1д_АНГЛ_1,
+        25ПР1д_АНГЛ_2
+      ]
+    }
+  ],
+  Assessments: [
+    {
+      Group: 25МО1д_АНГЛ,
+      Subgroups: [
+        25МО1д_АНГЛ_1,
+        25МО1д_АНГЛ_2
+      ],
+      Date: 2026-11-06,
+      Start: 16:35,
+      Subject: Organization of educational work in educational institutions,
+      IsConsultation: false,
+      Teachers: [
+        Vakushenko T. D.
+      ],
+      Room: Academic building No. 2, room 207 (Chekhov street 11/44)
+    },
+    {
+      Group: 25ДЗ1д_АНГЛ,
+      Subgroups: [
+        25ДЗ1д_АНГЛ_2
+      ],
+      Date: 2026-11-09,
+      Start: 13:05,
+      Subject: Communication design,
+      IsConsultation: false,
+      Teachers: [
+        Kulenenok V. V.
+      ],
+      Room: Academic building No. 4, room 109a (33-2 Moskovsky Avenue)
+    },
+    {
+      Group: 25ДЗ1д_АНГЛ,
+      Subgroups: [
+        25ДЗ1д_АНГЛ_1
+      ],
+      Date: 2026-11-11,
+      Start: 19:45,
+      Subject: Motion design,
+      IsConsultation: false,
+      Teachers: [
+        Sergeev A. G.
+      ],
+      Room: Academic building No. 4, room 109 (33-2 Moskovsky Avenue)
+    },
+    {
+      Group: 25ДЗ1д_АНГЛ,
+      Subgroups: [
+        25ДЗ1д_АНГЛ_1
+      ],
+      Date: 2026-11-12,
+      Start: 16:35,
+      Subject: Communication design,
+      IsConsultation: false,
+      Teachers: [
+        Kulenenok V. V.
+      ],
+      Room: Academic building No. 4, room 125 (33-2 Moskovsky Avenue)
+    },
+    {
+      Group: 25ДЗ1д_АНГЛ,
+      Subgroups: [
+        25ДЗ1д_АНГЛ_2
+      ],
+      Date: 2026-11-13,
+      Start: 14:40,
+      Subject: Motion design,
+      IsConsultation: false,
+      Teachers: [
+        Sergeev A. G.
+      ],
+      Room: Academic building No. 4, room 211 (33-2 Moskovsky Avenue)
+    },
+    {
+      Group: 25ДЗ1д_АНГЛ,
+      Subgroups: [
+        25ДЗ1д_АНГЛ_1,
+        25ДЗ1д_АНГЛ_2
+      ],
+      Date: 2026-11-14,
+      Start: 09:35,
+      Subject: Design-engineering,
+      IsConsultation: false,
+      Teachers: [
+        Sergeeva A. A.
+      ],
+      Room: Academic building No. 4, room 211 (33-2 Moskovsky Avenue)
+    },
+    {
+      Group: 25ДЗ1д_АНГЛ,
+      Subgroups: [
+        25ДЗ1д_АНГЛ_1
+      ],
+      Date: 2026-11-16,
+      Start: 16:35,
+      Subject: Animation in design,
+      IsConsultation: false,
+      Teachers: [
+        Sergeev A. G.
+      ],
+      Room: Academic building No. 4, room 302 (33-2 Moskovsky Avenue)
+    },
+    {
+      Group: 25ДЗ1д_АНГЛ,
+      Subgroups: [
+        25ДЗ1д_АНГЛ_2
+      ],
+      Date: 2026-11-16,
+      Start: 16:35,
+      Subject: Photographics,
+      IsConsultation: false,
+      Teachers: [
+        Gorolevich T. V.
+      ],
+      Room: Academic building No. 4, room 303 (33-2 Moskovsky Avenue)
+    },
+    {
+      Group: 25ДЗ1д_АНГЛ,
+      Subgroups: [
+        25ДЗ1д_АНГЛ_2
+      ],
+      Date: 2026-11-17,
+      Start: 14:40,
+      Subject: Animation in design,
+      IsConsultation: false,
+      Teachers: [
+        Sergeev A. G.
+      ],
+      Room: Academic building No. 4, room 303 (33-2 Moskovsky Avenue)
+    },
+    {
+      Group: 25ДЗ1д_АНГЛ,
+      Subgroups: [
+        25ДЗ1д_АНГЛ_1
+      ],
+      Date: 2026-11-19,
+      Start: 14:40,
+      Subject: Photographics,
+      IsConsultation: false,
+      Teachers: [
+        Gorolevich T. V.
+      ],
+      Room: Academic building No. 4, room 303 (33-2 Moskovsky Avenue)
+    },
+    {
+      Group: 25МО1д_АНГЛ,
+      Subgroups: [
+        25МО1д_АНГЛ_1,
+        25МО1д_АНГЛ_2
+      ],
+      Date: 2026-11-19,
+      Start: 16:35,
+      Subject: Theory and methodology of musical education for preschoolers,
+      IsConsultation: false,
+      Teachers: [
+        Sharando I. L.
+      ],
+      Room: Academic building No. 2, room 206 (Chekhov street 11/44)
+    },
+    {
+      Group: 25ДЗ1д_АНГЛ,
+      Subgroups: [
+        25ДЗ1д_АНГЛ_1,
+        25ДЗ1д_АНГЛ_2
+      ],
+      Date: 2026-11-20,
+      Start: 14:40,
+      Subject: Architectonics of space,
+      IsConsultation: false,
+      Teachers: [
+        Gorbunov I. V.
+      ],
+      Room: Academic building No. 4, room 303 (33-2 Moskovsky Avenue)
+    },
+    {
+      Group: 25МО1д_АНГЛ,
+      Subgroups: [
+        25МО1д_АНГЛ_1,
+        25МО1д_АНГЛ_2
+      ],
+      Date: 2026-11-25,
+      Start: 11:30,
+      Subject: Music computer science,
+      IsConsultation: false,
+      Teachers: [
+        Korytko E. V.
+      ],
+      Room: Academic building No. 2, room 212 (Chekhov street 11/44)
+    },
+    {
+      Group: 25МО1д_АНГЛ,
+      Subgroups: [
+        25МО1д_АНГЛ_1,
+        25МО1д_АНГЛ_2
+      ],
+      Date: 2026-11-27,
+      Start: 11:30,
+      Subject: Specific methodologies for music education,
+      IsConsultation: false,
+      Teachers: [
+        Orup T. V.
+      ],
+      Room: Academic building No. 2, room 207 (Chekhov street 11/44)
+    },
+    {
+      Group: 25МО1д_АНГЛ,
+      Subgroups: [
+        25МО1д_АНГЛ_1,
+        25МО1д_АНГЛ_2
+      ],
+      Date: 2026-11-30,
+      Start: 13:05,
+      Subject: Methodology of music education,
+      IsConsultation: false,
+      Teachers: [
+        Hodchenkova-Dubina O. V.
+      ],
+      Room: Academic building No. 2, room 205 (Chekhov street 11/44)
+    },
+    {
+      Group: 25ПИ1д_АНГЛ,
+      Subgroups: [
+        25ПИ1д_АНГЛ_1
+      ],
+      Date: 2026-12-02,
+      Start: 14:40,
+      Subject: Professional culture of a specialist,
+      IsConsultation: false,
+      Teachers: [
+        Semenova N. S.
+      ],
+      Room: Academic building No. 1, room 211 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 25ПИ1д_АНГЛ,
+      Subgroups: [
+        25ПИ1д_АНГЛ_1
+      ],
+      Date: 2026-12-02,
+      Start: 16:35,
+      Subject: Professional culture of a specialist,
+      IsConsultation: false,
+      Teachers: [
+        Lyubchenko O. A.
+      ],
+      Room: Academic building No. 1, room 211 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 25ПР1д_АНГЛ,
+      Subgroups: [
+        25ПР1д_АНГЛ_1,
+        25ПР1д_АНГЛ_2
+      ],
+      Date: 2026-12-03,
+      Start: 19:45,
+      Subject: Customs law,
+      IsConsultation: false,
+      Teachers: [
+        Shmatkov I. I.
+      ],
+      Room: Academic building No. 1, room 638 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 25МО1д_АНГЛ,
+      Subgroups: [
+        25МО1д_АНГЛ_1,
+        25МО1д_АНГЛ_2
+      ],
+      Date: 2026-12-05,
+      Start: 11:30,
+      Subject: Performance workshop,
+      IsConsultation: false,
+      Teachers: [
+        Piletskaya K. V.
+      ],
+      Room: Academic building No. 2, room 320 (Chekhov street 11/44)
+    },
+    {
+      Group: 25ПР1д_АНГЛ,
+      Subgroups: [
+        25ПР1д_АНГЛ_1,
+        25ПР1д_АНГЛ_2
+      ],
+      Date: 2026-12-05,
+      Start: 18:10,
+      Subject: International humanitarian law,
+      IsConsultation: false,
+      Teachers: [
+        Safonov A. I.
+      ],
+      Room: Academic building No. 1, room 613 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 25ПР1д_АНГЛ,
+      Subgroups: [
+        25ПР1д_АНГЛ_1,
+        25ПР1д_АНГЛ_2
+      ],
+      Date: 2026-12-09,
+      Start: 18:10,
+      Subject: Sports law,
+      IsConsultation: false,
+      Teachers: [
+        Borbotko P. V.
+      ],
+      Room: Academic building No. 1, room 613 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 25ПР1д_АНГЛ,
+      Subgroups: [
+        25ПР1д_АНГЛ_1,
+        25ПР1д_АНГЛ_2
+      ],
+      Date: 2026-12-10,
+      Start: 13:05,
+      Subject: Coursework defense,
+      IsConsultation: false,
+      Teachers: [
+        Safonova T. V.,
+        Stryk P. A.
+      ],
+      Room: Academic building No. 1, room 509a (33 Moskovsky Avenue)
+    },
+    {
+      Group: 25ПР1д_АНГЛ,
+      Subgroups: [
+        25ПР1д_АНГЛ_1,
+        25ПР1д_АНГЛ_2
+      ],
+      Date: 2026-12-11,
+      Start: 18:10,
+      Subject: Coursework defense,
+      IsConsultation: false,
+      Teachers: [
+        Moroz O. L.,
+        Rayemskaya E. D.,
+        Unukovich Zh. Yu.,
+        Borbotko P. V.
+      ],
+      Room: Academic building No. 1, room 119 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 25ПР1д_АНГЛ,
+      Subgroups: [
+        25ПР1д_АНГЛ_1,
+        25ПР1д_АНГЛ_2
+      ],
+      Date: 2026-12-14,
+      Start: 13:05,
+      Subject: Forensics,
+      IsConsultation: false,
+      Teachers: [
+        Rayemskaya E. D.
+      ],
+      Room: Academic building No. 1, room 124 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 25ПР1д_АНГЛ,
+      Subgroups: [
+        25ПР1д_АНГЛ_1,
+        25ПР1д_АНГЛ_2
+      ],
+      Date: 2026-12-15,
+      Start: 14:40,
+      Subject: International environmental law,
+      IsConsultation: false,
+      Teachers: [
+        Borbotko P. V.
+      ],
+      Room: Academic building No. 1, room 124 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 25ПР1д_АНГЛ,
+      Subgroups: [
+        25ПР1д_АНГЛ_1,
+        25ПР1д_АНГЛ_2
+      ],
+      Date: 2026-12-16,
+      Start: 16:35,
+      Subject: Penal enforcement law,
+      IsConsultation: false,
+      Teachers: [
+        Yastreb D. S.
+      ],
+      Room: Academic building No. 1, room 613 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 25ПР1д_АНГЛ,
+      Subgroups: [
+        25ПР1д_АНГЛ_1,
+        25ПР1д_АНГЛ_2
+      ],
+      Date: 2026-12-17,
+      Start: 14:40,
+      Subject: Prosecutor's supervision,
+      IsConsultation: false,
+      Teachers: [
+        Titkova I. N.
+      ],
+      Room: Academic building No. 1, room 138 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 25ПР1д_АНГЛ,
+      Subgroups: [
+        25ПР1д_АНГЛ_1,
+        25ПР1д_АНГЛ_2
+      ],
+      Date: 2026-12-18,
+      Start: 11:30,
+      Subject: Legal psychology,
+      IsConsultation: false,
+      Teachers: [
+        Shashkova A. A.
+      ],
+      Room: Academic building No. 1, room 124 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 25ПИ1д_АНГЛ,
+      Subgroups: [
+        25ПИ1д_АНГЛ_1
+      ],
+      Date: 2026-12-23,
+      Start: 13:05,
+      Subject: Fundamentals of law,
+      IsConsultation: false,
+      Teachers: [
+        Shavrov A. L.
+      ],
+      Room: Academic building No. 1, room 321 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 25ПИ1д_АНГЛ,
+      Subgroups: [
+        25ПИ1д_АНГЛ_1
+      ],
+      Date: 2026-12-28,
+      Start: 16:35,
+      Subject: Calculation methods,
+      IsConsultation: false,
+      Teachers: [
+        Stepanov V. A.
+      ],
+      Room: Academic building No. 1, room 208 (33 Moskovsky Avenue)
+    },
+    {
+      Group: 25ПИ1д_АНГЛ,
+      Subgroups: [
+        25ПИ1д_АНГЛ_1
+      ],
+      Date: 2026-12-30,
+      Start: 16:35,
+      Subject: Methods for depicting shapes,
+      IsConsultation: false,
+      Teachers: [
+        Podoksenov M. N.
+      ],
+      Room: Academic building No. 1, room 333 (33 Moskovsky Avenue)
+    }
+  ]
+}

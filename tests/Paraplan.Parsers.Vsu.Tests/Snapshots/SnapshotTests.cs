@@ -50,6 +50,8 @@ public class SnapshotTests
     [InlineData("fakultet-gumanitarnogo-znaniya-i-kommunikacij-defenses-io", ".xls")]
     [InlineData("sotsialnoj-pedagogiki-i-psikhologii-defenses", ".xlsx")]
     [InlineData("matematiki-i-it-practice-part-time", ".xlsx")]
+    [InlineData("obucheniya-inostrannykh-grazhdan-exams-1", ".xlsx")]
+    [InlineData("obucheniya-inostrannykh-grazhdan-credits-2", ".xlsx")]
     public Task Assessment_schedule(string fixture, string extension) =>
         Verify(AssessmentSheet.Parse(Sheet.Load(Fixture.Assessment(fixture, extension))))
             .UseDirectory("assessments")

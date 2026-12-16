@@ -17,24 +17,35 @@ namespace Paraplan.Parsers.Vsu.Parsing;
 /// One row per day; a day may take several rows when its date cell is left empty below.
 /// Everything about an assessment is in one cell: subject, teachers, room, start time and sometimes a note.
 /// Signatures below the table («Декан …», «Согласовано») end it.
+///
+/// The Faculty for Foreign Citizens also writes the same layout in English for its English-taught groups:
+/// <code>
+///  7  EXAMINATION SCHEDULE                                           ← kind: also CREDIT TEST, DEFENSE
+/// 12  A: Date   F: 1 year                                            ← «1 курс» in some columns
+/// 16  A: 29.12.2026 Tuesday   F: Philosophy (consultation)
+///                                Golubev V.A.
+///                                Academic building No. 1, room 208 (33 Moskovsky Avenue)
+///                                14:40
+/// </code>
 /// </remarks>
 public static partial class AssessmentSheet
 {
     private const int DateColumn = 1;
     private const int FirstGroupColumn = 2;
     private const string Consultation = "Консульт.";
+    private const string EnglishConsultation = "(consultation)";
 
-    /// <summary>Whether the sheet looks like a session schedule: it has a «Дата» header.</summary>
+    /// <summary>Whether the sheet looks like a session schedule: it has a «Дата» («Date») header.</summary>
     public static bool Fits(Sheet sheet) => HeaderRow(sheet) is not null;
 
     public static AssessmentSchedule Parse(Sheet sheet)
     {
-        var headerRow = HeaderRow(sheet) ?? throw Invalid("Header row («Дата») not found.");
+        var headerRow = HeaderRow(sheet) ?? throw Invalid("Header row («Дата» / «Date») not found.");
 
         var title = Enumerable.Range(1, headerRow - 1)
             .Select(row => sheet[row, DateColumn])
-            .FirstOrDefault(text => text.StartsWith("РАСПИСАНИЕ", StringComparison.OrdinalIgnoreCase))
-            ?? throw Invalid("Title («РАСПИСАНИЕ …») not found.");
+            .FirstOrDefault(text => Title().IsMatch(text))
+            ?? throw Invalid("Title («РАСПИСАНИЕ …» / «… SCHEDULE») not found.");
 
         var firstRow = sheet.FindRow(headerRow + 1, row => Dates.Read(sheet, row, DateColumn) is not null)
             ?? throw Invalid("No dates found.");
@@ -55,7 +66,7 @@ public static partial class AssessmentSheet
             header.Faculty, header.StudyForm, KindOf(title), title, groups, ReadAssessments(sheet, firstRow, slots));
     }
 
-    private static int? HeaderRow(Sheet sheet) => sheet.FindRow(1, row => sheet[row, DateColumn] == "Дата");
+    private static int? HeaderRow(Sheet sheet) => sheet.FindRow(1, row => sheet[row, DateColumn] is "Дата" or "Date");
 
     private static List<Assessment> ReadAssessments(Sheet sheet, int firstRow, SortedDictionary<int, Slot> slots)
     {
@@ -93,6 +104,7 @@ public static partial class AssessmentSheet
     /// the last time in the cell, a note after it, room from the last «ауд.» before it,
     /// teachers by their initials and the subject before them.
     /// Works the same whether the parts are on separate lines or on one.
+    /// In English: «Philosophy (consultation) Golubev V.A. Academic building No. 1, room 208 (33 Moskovsky Avenue) 14:40».
     /// </summary>
     private static Entry ParseEntry(string text)
     {
@@ -110,7 +122,9 @@ public static partial class AssessmentSheet
         }
 
         string? room = null;
-        var roomAt = rest.LastIndexOf("ауд.", StringComparison.OrdinalIgnoreCase);
+        var roomAt = Math.Max(
+            rest.LastIndexOf("ауд.", StringComparison.OrdinalIgnoreCase),
+            rest.LastIndexOf("Academic building", StringComparison.OrdinalIgnoreCase));
         if (roomAt >= 0)
         {
             room = Text.Room(rest[roomAt..]).TrimEnd(',', ' ');
@@ -126,6 +140,11 @@ public static partial class AssessmentSheet
         var isConsultation = subject.StartsWith(Consultation, StringComparison.Ordinal);
         if (isConsultation)
             subject = subject[Consultation.Length..].Squash();
+        else if (subject.EndsWith(EnglishConsultation, StringComparison.OrdinalIgnoreCase))
+        {
+            isConsultation = true;
+            subject = subject[..^EnglishConsultation.Length].Squash();
+        }
 
         return new Entry(
             Text.Clean(subject).TrimEnd(',', ' '),
@@ -137,10 +156,13 @@ public static partial class AssessmentSheet
     }
 
     private static AssessmentKind KindOf(string title) =>
-        title.Contains("ЗАЩИТ", StringComparison.OrdinalIgnoreCase) ? AssessmentKind.Defense
-        : title.Contains("ЭКЗАМЕН", StringComparison.OrdinalIgnoreCase) ? AssessmentKind.Exam
-        : title.Contains("ЗАЧ", StringComparison.OrdinalIgnoreCase) ? AssessmentKind.Credit
+        Mentions(title, "ЗАЩИТ", "DEFEN") ? AssessmentKind.Defense
+        : Mentions(title, "ЭКЗАМЕН", "EXAM") ? AssessmentKind.Exam
+        : Mentions(title, "ЗАЧ", "CREDIT") ? AssessmentKind.Credit
         : throw Invalid($"Unknown kind in «{title}».");
+
+    private static bool Mentions(string text, params string[] words) =>
+        words.Any(word => text.Contains(word, StringComparison.OrdinalIgnoreCase));
 
     private static InvalidDataException Invalid(string message) => new($"Unexpected assessment layout: {message}");
 
@@ -151,7 +173,12 @@ public static partial class AssessmentSheet
     [GeneratedRegex(@"(?<!\d)(?<hour>[01]?\d|2[0-3])[:.](?<minute>[0-5]\d)(?!\d)")]
     private static partial Regex Time();
 
+    // «РАСПИСАНИЕ ЭКЗАМЕНОВ» or «EXAMINATION SCHEDULE», «CREDIT TEST SCHEDULE».
+    [GeneratedRegex(@"^РАСПИСАНИЕ|\bSCHEDULE\b", RegexOptions.IgnoreCase)]
+    private static partial Regex Title();
+
     // An optional academic title, then «Фамилия И. О.»; the second initial is sometimes lowercase («М.ф.»).
-    [GeneratedRegex(@"(?:(?:ст\.\s*)?преп\.|доц\.|проф\.|асс\.|ассист\.)?\s*(?<name>[А-ЯЁ][а-яё]+(?:-[А-ЯЁ][а-яё]+)?\s+[А-ЯЁ]\.\s*[А-ЯЁа-яё]\.)")]
+    // In English the initials may take two letters: «Golubev V.A.», «Unukovich Zh.Yu.».
+    [GeneratedRegex(@"(?:(?:ст\.\s*)?преп\.|доц\.|проф\.|асс\.|ассист\.)?\s*(?<name>[А-ЯЁ][а-яё]+(?:-[А-ЯЁ][а-яё]+)?\s+[А-ЯЁ]\.\s*[А-ЯЁа-яё]\.|[A-Z][a-z]+(?:-[A-Z][a-z]+)?\s+[A-Z][a-z]?\.\s*[A-Z][a-z]?\.)")]
     private static partial Regex Teacher();
 }
